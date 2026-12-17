@@ -218,198 +218,134 @@
       </div>
 
       <!-- 跨手機同步邀請列（多人模式顯示） -->
-      <div id="share-room-bar" class="hidden bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+      <div id="share-room-bar" class="hidden bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="text-[11px] text-sky-900">
           <span class="font-bold">房間代碼：</span>
           <span id="room-code-display" class="font-black tracking-widest bg-white px-2 py-0.5 rounded-md border border-sky-200">----</span>
         </div>
-        <button type="button" onclick="copyInviteLink()" class="px-3 py-1.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0">
-          <i data-lucide="share-2" class="w-3 h-3"></i>
-          <span>複製邀請連結</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="copyInviteLink()" class="px-3 py-1.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+            <i data-lucide="share-2" class="w-3 h-3"></i>
+            <span>複製給朋友</span>
+          </button>
+          <button type="button" id="copy-admin-btn" onclick="copyAdminLink()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+            <i data-lucide="key-round" class="w-3 h-3"></i>
+            <span>複製主揪返回連結</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 橫向分類導覽膠囊列 -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1" id="pref-tabs">
-        <button type="button" onclick="switchPrefTab('budget')" id="ptab-budget" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
+      <!-- 偏好分頁切換列 -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button type="button" id="ptab-budget" onclick="switchPrefTab('budget')" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
           <i data-lucide="wallet" class="w-3.5 h-3.5 stroke-[2]"></i>
-          <span>1. 預算與步調</span>
+          <span>1.預算分配</span>
         </button>
-        <button type="button" onclick="switchPrefTab('play')" id="ptab-play" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+        <button type="button" id="ptab-play" onclick="switchPrefTab('play')" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="compass" class="w-3.5 h-3.5 stroke-[2]"></i>
-          <span>2. 玩樂體驗</span>
+          <span>2.玩樂節奏</span>
         </button>
-        <button type="button" onclick="switchPrefTab('food')" id="ptab-food" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+        <button type="button" id="ptab-food" onclick="switchPrefTab('food')" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="utensils" class="w-3.5 h-3.5 stroke-[2]"></i>
-          <span>3. 美食氛圍</span>
+          <span>3.美食氛圍</span>
         </button>
-        <button type="button" onclick="switchPrefTab('comfort')" id="ptab-comfort" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2]"></i>
-          <span>4. 體力與許願</span>
+        <button type="button" id="ptab-comfort" onclick="switchPrefTab('comfort')" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="bed-double" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>4.體力許願</span>
         </button>
       </div>
 
-      <!-- 分頁一：預算與步調 -->
+      <!-- 分頁一：預算滑桿與分配重心 -->
       <div id="ppanel-budget" class="pref-panel space-y-4">
-        <div class="premium-card rounded-3xl p-5 space-y-4 relative overflow-hidden">
-          <div class="w-32 h-32 rounded-full bg-gradient-to-br from-orange-100/60 to-sky-100/60 blur-2xl absolute -top-10 -right-10 pointer-events-none"></div>
-
-          <div class="flex justify-between items-start gap-2 relative z-10">
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70 text-[10px] font-bold tracking-wider">
-                <i data-lucide="wallet" class="w-3 h-3 stroke-[2]"></i>
-                <span>含機加酒總預算</span>
-              </span>
-              <h3 class="text-base font-black text-slate-900 mt-1.5">每人總預算上限</h3>
+              <span class="text-[10px] font-bold text-orange-600 uppercase tracking-widest">BUDGET ALLOCATION</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">這趟每人最高預算？</h3>
             </div>
-            <div class="text-right shrink-0">
-              <span id="budget-display" class="text-2xl font-black text-orange-600 tracking-tight">$25,000</span>
-              <div id="budget-desc" class="text-[10px] font-bold text-sky-700 mt-0.5">均衡配置</div>
+            <div class="text-right">
+              <div id="budget-display" class="text-xl font-black text-orange-600 leading-none">$25,000</div>
+              <div id="budget-desc" class="text-[10px] font-bold text-sky-800 mt-1">均衡配置</div>
             </div>
           </div>
 
-          <!-- 1. 總預算滑桿 -->
-          <div class="py-1 relative z-10">
-            <input type="range" id="budget-slider" min="20000" max="60000" step="2500" value="25000" oninput="updateBudgetUI(this.value)" />
-            <div class="flex justify-between text-[10px] text-slate-400 font-medium mt-2" id="budget-ticks">
-              <span>$20k 門檻</span>
-              <span>$35k 適中</span>
-              <span>$50k 質感</span>
+          <div class="bg-stone-100 p-1 rounded-2xl grid grid-cols-3 gap-1">
+            <button type="button" onclick="selectBudgetTier('budget', this)" class="btier-btn py-2 px-2 rounded-xl bg-white text-sky-900 shadow-2xs text-[11px] font-bold transition whitespace-nowrap">精省入門</button>
+            <button type="button" onclick="selectBudgetTier('standard', this)" class="btier-btn py-2 px-2 rounded-xl text-slate-500 text-[11px] font-bold hover:text-slate-800 transition whitespace-nowrap">舒適平衡</button>
+            <button type="button" onclick="selectBudgetTier('comfort', this)" class="btier-btn py-2 px-2 rounded-xl text-slate-500 text-[11px] font-bold hover:text-slate-800 transition whitespace-nowrap">質感享受</button>
+          </div>
+
+          <div class="pt-1">
+            <input type="range" id="budget-slider" min="14000" max="60000" step="2000" value="25000" oninput="updateBudgetUI(this.value)" />
+            <div id="budget-ticks" class="flex justify-between text-[10px] text-slate-400 font-medium mt-1.5">
+              <span>$14k 門檻</span>
+              <span>$30k 適中</span>
+              <span>$46k 質感</span>
               <span>$60k+ 充裕</span>
             </div>
           </div>
 
-          <!-- 2. 顯眼 3 選 1 花費重心卡片 -->
-          <div class="space-y-2.5 pt-2 border-t border-slate-100 relative z-10">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="w-5 h-5 rounded-full bg-sky-800 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
-                <span class="text-xs font-bold text-slate-900">選擇預算分配重心</span>
-              </div>
-              <span id="fh-lock-badge" class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200/60 hidden whitespace-nowrap">機加酒已鎖定</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2" id="spending-priority-options">
-              <button type="button" onclick="selectSpendingPriority('balanced', this)" class="sprio-btn p-2.5 rounded-2xl border-2 border-sky-700 bg-sky-50/70 text-sky-900 shadow-sm text-center transition card-transition flex flex-col items-center justify-center gap-1">
-                <span class="w-7 h-7 rounded-xl bg-sky-700 text-white flex items-center justify-center">
-                  <i data-lucide="scale" class="w-3.5 h-3.5 stroke-[2]"></i>
-                </span>
-                <span class="text-[11px] font-black leading-tight whitespace-nowrap">均衡配置</span>
-                <span class="text-[9px] text-sky-700/80 font-medium leading-tight whitespace-nowrap">經濟艙＋商旅</span>
-              </button>
-              <button type="button" onclick="selectSpendingPriority('eat_play', this)" class="sprio-btn p-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:border-orange-300 text-center transition card-transition flex flex-col items-center justify-center gap-1">
-                <span class="w-7 h-7 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
-                  <i data-lucide="utensils" class="w-3.5 h-3.5 stroke-[2]"></i>
-                </span>
-                <span class="text-[11px] font-bold leading-tight whitespace-nowrap">省住重吃玩</span>
-                <span class="text-[9px] text-slate-400 font-medium leading-tight whitespace-nowrap">鎖定平價住宿</span>
-              </button>
-              <button type="button" onclick="selectSpendingPriority('comfort_stay', this)" class="sprio-btn p-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-center transition card-transition flex flex-col items-center justify-center gap-1">
-                <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                  <i data-lucide="bed-double" class="w-3.5 h-3.5 stroke-[2]"></i>
-                </span>
-                <span class="text-[11px] font-bold leading-tight whitespace-nowrap">重機加酒</span>
-                <span class="text-[9px] text-slate-400 font-medium leading-tight whitespace-nowrap">優先升級住飛</span>
-              </button>
-            </div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="selectSpendingPriority('balanced', this)" class="sprio-btn p-2.5 rounded-2xl text-center transition card-transition flex flex-col items-center justify-center gap-1 border-2 border-sky-700 bg-sky-50/70 text-sky-900 shadow-sm">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center bg-sky-700 text-white"><i data-lucide="scale" class="w-3.5 h-3.5"></i></span>
+              <span class="text-[11px] leading-tight whitespace-nowrap font-black">均衡配置</span>
+              <span class="text-[9px] font-medium leading-tight whitespace-nowrap text-sky-700/80">住吃玩平衡</span>
+            </button>
+            <button type="button" onclick="selectSpendingPriority('eat_play', this)" class="sprio-btn p-2.5 rounded-2xl text-center transition card-transition flex flex-col items-center justify-center gap-1 border border-slate-200 bg-white text-slate-700 hover:border-slate-300">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center bg-orange-50 text-orange-600"><i data-lucide="utensils" class="w-3.5 h-3.5"></i></span>
+              <span class="text-[11px] leading-tight whitespace-nowrap font-bold">省住重吃玩</span>
+              <span class="text-[9px] font-medium leading-tight whitespace-nowrap text-slate-400">鎖定機加酒</span>
+            </button>
+            <button type="button" onclick="selectSpendingPriority('comfort_stay', this)" class="sprio-btn p-2.5 rounded-2xl text-center transition card-transition flex flex-col items-center justify-center gap-1 border border-slate-200 bg-white text-slate-700 hover:border-slate-300">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center bg-indigo-50 text-indigo-600"><i data-lucide="bed-double" class="w-3.5 h-3.5"></i></span>
+              <span class="text-[11px] leading-tight whitespace-nowrap font-bold">重機加酒</span>
+              <span class="text-[9px] font-medium leading-tight whitespace-nowrap text-slate-400">升級飛住</span>
+            </button>
           </div>
 
-          <!-- 3. 彩色比例條 + 精緻三格明細卡 -->
-          <div class="bg-stone-50/90 rounded-2xl p-3.5 border border-stone-200/70 space-y-3 relative z-10">
-            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-stone-200/70">
-              <div id="bar-fh" class="bg-sky-600 transition-all duration-300" style="width: 55%"></div>
-              <div id="bar-basic" class="bg-teal-500 transition-all duration-300" style="width: 23%"></div>
-              <div id="bar-fun" class="bg-orange-400 transition-all duration-300" style="width: 22%"></div>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-stone-200">
+              <div id="bar-fh" class="bg-sky-600 transition-all duration-300" style="width: 50%"></div>
+              <div id="bar-basic" class="bg-teal-500 transition-all duration-300" style="width: 25%"></div>
+              <div id="bar-fun" class="bg-orange-400 transition-all duration-300" style="width: 25%"></div>
             </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 text-center shadow-2xs">
-                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-slate-500">
-                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+            <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+              <div class="bg-stone-50 rounded-xl p-2 border border-stone-200/80">
+                <div class="text-slate-400 flex items-center justify-center gap-1">
                   <span>機加酒</span>
+                  <span id="fh-lock-badge" class="hidden px-1 py-0.2 rounded bg-orange-100 text-orange-700 text-[8px] font-bold">鎖定</span>
                 </div>
-                <div id="bd-flight-hotel" class="text-xs font-black text-slate-900 mt-1">$13,500</div>
-                <div id="bd-fh-sub" class="text-[9px] text-slate-400 mt-0.5 truncate">經濟艙含住</div>
+                <div id="bd-flight-hotel" class="font-black text-slate-900 text-xs mt-0.5">$12,500</div>
+                <div id="bd-fh-sub" class="text-[9px] text-sky-700">經濟艙含商旅</div>
               </div>
-              <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 text-center shadow-2xs">
-                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-slate-500">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                  <span>吃喝交通</span>
-                </div>
-                <div id="bd-basic" class="text-xs font-black text-slate-900 mt-1">$6,000</div>
-                <div class="text-[9px] text-slate-400 mt-0.5 truncate">當地基本開銷</div>
+              <div class="bg-stone-50 rounded-xl p-2 border border-stone-200/80">
+                <div class="text-slate-400">吃喝交通</div>
+                <div id="bd-basic" class="font-black text-slate-900 text-xs mt-0.5">$6,000</div>
+                <div class="text-[9px] text-teal-700">基本餐食車資</div>
               </div>
-              <div class="bg-white rounded-xl p-2.5 border border-orange-200/60 text-center shadow-2xs">
-                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-orange-700">
-                  <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
-                  <span>娛樂購物</span>
-                </div>
-                <div id="bd-fun" class="text-xs font-black text-orange-600 mt-1">$5,500</div>
-                <div class="text-[9px] text-orange-500/80 mt-0.5 truncate">自由血拼吃大餐</div>
+              <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-200/70">
+                <div class="text-orange-700">娛樂購物</div>
+                <div id="bd-fun" class="font-black text-orange-600 text-xs mt-0.5">$6,500</div>
+                <div class="text-[9px] text-orange-700/80">門票體驗採買</div>
               </div>
             </div>
-          </div>
-
-          <div id="budget-floor-note" class="hidden"></div>
-        </div>
-
-        <div class="premium-card rounded-3xl p-5 space-y-4">
-          <div>
-            <span class="text-[10px] font-bold text-sky-700 uppercase tracking-widest">DAILY RHYTHM</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">理想出門時間</h3>
-            <div class="grid grid-cols-3 gap-2 mt-2.5" id="pace-options">
-              <button type="button" onclick="selectRadio('pace', 'sleep_in', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
-                <i data-lucide="moon" class="w-4 h-4 mx-auto mb-1.5 text-sky-600 stroke-[1.75]"></i>
-                <div class="text-xs font-bold text-slate-800">睡到自然醒</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">10:30後出發</div>
-              </button>
-              <button type="button" onclick="selectRadio('pace', 'normal', this)" class="pace-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
-                <i data-lucide="coffee" class="w-4 h-4 mx-auto mb-1.5 text-white stroke-[1.75]"></i>
-                <div class="text-xs font-bold">標準剛剛好</div>
-                <div class="text-[10px] text-sky-100 mt-0.5">09:30出發</div>
-              </button>
-              <button type="button" onclick="selectRadio('pace', 'early', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
-                <i data-lucide="zap" class="w-4 h-4 mx-auto mb-1.5 text-orange-500 stroke-[1.75]"></i>
-                <div class="text-xs font-bold text-slate-800">早起特種兵</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">08:00衝景點</div>
-              </button>
-            </div>
-          </div>
-
-          <div id="social-group-box" class="pt-4 border-t border-slate-100">
-            <h3 class="text-base font-bold text-slate-900">團體行動與獨處接受度</h3>
-            <div class="grid grid-cols-3 gap-2 mt-2.5" id="social-options">
-              <button type="button" onclick="selectRadio('social', 'together', this)" class="social-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
-                <i data-lucide="users" class="w-4 h-4 mx-auto mb-1.5 text-white stroke-[1.75]"></i>
-                <div class="text-xs font-bold">全程一起走</div>
-                <div class="text-[10px] text-sky-100 mt-0.5">怕走散/要有伴</div>
-              </button>
-              <button type="button" onclick="selectRadio('social', 'mall_split', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
-                <i data-lucide="store" class="w-4 h-4 mx-auto mb-1.5 text-sky-600 stroke-[1.75]"></i>
-                <div class="text-xs font-bold text-slate-800">同商圈小分組</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">各自逛1hr集合</div>
-              </button>
-              <button type="button" onclick="selectRadio('social', 'free_explore', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
-                <i data-lucide="compass" class="w-4 h-4 mx-auto mb-1.5 text-teal-600 stroke-[1.75]"></i>
-                <div class="text-xs font-bold text-slate-800">接受分頭獨處</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">半天各自探索OK</div>
-              </button>
-            </div>
+            <p id="budget-floor-note" class="text-[10px] text-slate-500 leading-relaxed pt-1"></p>
           </div>
         </div>
 
-        <button type="button" onclick="switchPrefTab('play')" class="w-full py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 text-sky-800 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition">
-          <span>下一步：挑選玩樂體驗</span>
+        <button type="button" onclick="switchPrefTab('play')" class="w-full py-3 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 text-sky-800 font-bold text-xs flex items-center justify-center gap-1">
+          <span>下一步：玩樂與節奏</span>
           <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2]"></i>
         </button>
       </div>
 
-      <!-- 分頁二：玩樂與景點 -->
+      <!-- 分頁二：玩樂偏好、作息節奏與團體默契 -->
       <div id="ppanel-play" class="pref-panel hidden space-y-4">
         <div class="premium-card rounded-3xl p-5 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-bold text-teal-700 uppercase tracking-widest">EXPERIENCE & SIGHTS</span>
-              <h3 class="text-base font-bold text-slate-900 mt-0.5">最想體驗哪種玩法？</h3>
+              <span class="text-[10px] font-bold text-sky-700 uppercase tracking-widest">ACTIVITIES</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">想怎麼玩？（點選卡片）</h3>
             </div>
             <div class="flex gap-1 text-[10px] font-bold">
               <span class="px-2 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">1下超想</span>
@@ -417,6 +353,41 @@
             </div>
           </div>
           <div id="play-cards-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div>
+            <span class="text-[10px] font-bold text-teal-700 uppercase tracking-widest">PACE</span>
+            <h4 class="text-sm font-bold text-slate-900 mt-0.5">每天想幾點出門？</h4>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectRadio('pace', 'normal', this)" class="pace-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+              <div class="text-xs font-bold text-white">正常出發</div>
+              <div class="text-[10px] text-sky-100 mt-0.5">09:30 左右出門</div>
+            </button>
+            <button type="button" onclick="selectRadio('pace', 'sleep_in', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+              <div class="text-xs font-bold text-slate-800">睡到自然醒</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">10:30 後悠閒出發</div>
+            </button>
+          </div>
+
+          <div id="social-group-box" class="space-y-2.5 pt-3 border-t border-slate-100">
+            <h4 class="text-sm font-bold text-slate-900">團體行動默契？</h4>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectRadio('social', 'together', this)" class="social-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+                <div class="text-xs font-bold text-white">全程一起</div>
+                <div class="text-[10px] text-sky-100 mt-0.5">不拆團同行</div>
+              </button>
+              <button type="button" onclick="selectRadio('social', 'mall_split', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <div class="text-xs font-bold text-slate-800">同區分組</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">商圈自由逛</div>
+              </button>
+              <button type="button" onclick="selectRadio('social', 'free_explore', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <div class="text-xs font-bold text-slate-800">分頭獨處</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">留彈性時間</div>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -964,6 +935,7 @@
 
     function renderCardGroup(containerId, cardsList) {
       const grid = document.getElementById(containerId);
+      if (!grid) return;
       grid.innerHTML = '';
       cardsList.forEach(card => {
         currentCardStates[card.id] = 0;
@@ -1016,11 +988,11 @@
         const panel = document.getElementById(`ppanel-${t}`);
         const tabBtn = document.getElementById(`ptab-${t}`);
         if (t === tabName) {
-          panel.classList.remove('hidden');
-          tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition';
+          if (panel) panel.classList.remove('hidden');
+          if (tabBtn) tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition';
         } else {
-          panel.classList.add('hidden');
-          tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition';
+          if (panel) panel.classList.add('hidden');
+          if (tabBtn) tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition';
         }
       });
       refreshIcons();
@@ -1260,11 +1232,11 @@
       document.getElementById('room-title-display').innerText = `${roomConfig.dest}・${roomConfig.days}天${roomConfig.days - 1}夜`;
       document.getElementById('room-sub-display').innerText = `${roomConfig.month} ｜ ${roomConfig.flight}`;
       applyBudgetSliderRange(finalFloor, finalCeiling, note);
-
+      const socialGroupBox = document.getElementById('social-group-box');
       if (isSolo) {
         document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="user" class="w-3 h-3 text-orange-300 stroke-[2]"></i><span>單人獨旅模式 · 單人房價與大眾運輸精算</span>';
         document.getElementById('vote-count-box').classList.add('hidden');
-        document.getElementById('social-group-box').classList.add('hidden');
+        if (socialGroupBox) socialGroupBox.classList.add('hidden');
         document.getElementById('group-admin-panel').classList.add('hidden');
         document.getElementById('finish-collect-btn').classList.add('hidden');
         const submitBtn = document.getElementById('submit-vote-btn');
@@ -1272,7 +1244,7 @@
       } else {
         document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="lock" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>100% 匿名模式 · 無個人紀錄</span>';
         document.getElementById('vote-count-box').classList.remove('hidden');
-        document.getElementById('social-group-box').classList.remove('hidden');
+        if (socialGroupBox) socialGroupBox.classList.remove('hidden');
         document.getElementById('group-admin-panel').classList.remove('hidden');
         document.getElementById('finish-collect-btn').classList.remove('hidden');
         const submitBtn = document.getElementById('submit-vote-btn');
@@ -1980,7 +1952,7 @@ ${socialRulePrompt}
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAH2PI244qM6VlpDWgq9b0SeHxQ3sXwMg8",
@@ -1999,56 +1971,85 @@ ${socialRulePrompt}
     let currentRoomId = null;
     let unsubscribeVotes = null;
 
-    // 1. 自動匿名登入 + 區分「主揪管理人」與「出遊夥伴」
-    signInAnonymously(auth).catch(e => console.warn('匿名登入失敗:', e));
-    onAuthStateChanged(auth, (user) => {
-      fbUser = user;
-      const params = new URLSearchParams(window.location.search);
-      const joinCode = params.get('room');
-      if (joinCode && user) {
-        currentRoomId = joinCode.toUpperCase();
-        listenToRoomVotes(currentRoomId);
-        // 切換為「出遊夥伴」專屬介面（隱藏演示控制台與結算按鈕，避免誤按）
-        const shareBar = document.getElementById('share-room-bar');
-        if (shareBar) shareBar.classList.remove('hidden');
-        const codeEl = document.getElementById('room-code-display');
-        if (codeEl) codeEl.innerText = currentRoomId;
-        const badge = document.getElementById('room-mode-badge');
+    // 1. 立即解析網址參數（不等 Firebase 登入完成就先切換畫面，徹底解決跳回首頁的問題）
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoomCode = urlParams.get('room');
+    const isAdminMode = urlParams.get('admin') === '1';
+
+    function applyRoomUI(roomId, asAdmin) {
+      currentRoomId = roomId.toUpperCase();
+      const shareBar = document.getElementById('share-room-bar');
+      if (shareBar) shareBar.classList.remove('hidden');
+      const codeEl = document.getElementById('room-code-display');
+      if (codeEl) codeEl.innerText = currentRoomId;
+
+      const badge = document.getElementById('room-mode-badge');
+      const adminPanel = document.getElementById('group-admin-panel');
+      const finishBtn = document.getElementById('finish-collect-btn');
+      const copyAdminBtn = document.getElementById('copy-admin-btn');
+
+      if (asAdmin) {
+        if (badge) badge.innerHTML = '<i data-lucide="crown" class="w-3 h-3 text-amber-300 stroke-[2]"></i><span>主揪管理人模式 · 可隨時結算生成行程</span>';
+        if (adminPanel) adminPanel.classList.remove('hidden');
+        if (finishBtn) finishBtn.classList.remove('hidden');
+        if (copyAdminBtn) copyAdminBtn.classList.remove('hidden');
+      } else {
         if (badge) badge.innerHTML = '<i data-lucide="users" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>旅伴匿名投票模式 · 送出後由主揪統一結算</span>';
-        const adminPanel = document.getElementById('group-admin-panel');
         if (adminPanel) adminPanel.classList.add('hidden');
-        const finishBtn = document.getElementById('finish-collect-btn');
         if (finishBtn) finishBtn.classList.add('hidden');
-        if (typeof switchStep === 'function') switchStep(2);
-        if (typeof refreshIcons === 'function') refreshIcons();
+        if (copyAdminBtn) copyAdminBtn.classList.add('hidden');
+      }
+
+      if (typeof switchStep === 'function') switchStep(2);
+      if (typeof refreshIcons === 'function') refreshIcons();
+    }
+
+    if (initialRoomCode) {
+      applyRoomUI(initialRoomCode, isAdminMode);
+    }
+
+    // 2. 自動匿名登入並同步雲端房間設定與票數
+    signInAnonymously(auth).catch(e => console.warn('匿名登入失敗:', e));
+    onAuthStateChanged(auth, async (user) => {
+      fbUser = user;
+      if (initialRoomCode && user) {
+        const rid = initialRoomCode.toUpperCase();
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${rid}`));
+          if (snap.exists()) {
+            const cfg = snap.data();
+            Object.assign(roomConfig, cfg);
+            document.getElementById('room-title-display').innerText = `${roomConfig.dest}・${roomConfig.days}天${roomConfig.days - 1}夜`;
+            document.getElementById('room-sub-display').innerText = `${roomConfig.month} ｜ ${roomConfig.flight}`;
+            if (typeof applyBudgetSliderRange === 'function') {
+              applyBudgetSliderRange(roomConfig.minBudget, roomConfig.maxBudget, roomConfig.budgetNote || '');
+            }
+          }
+        } catch (e) { console.warn('讀取房間設定失敗:', e); }
+        listenToRoomVotes(rid);
       }
     });
 
-    // 2. 監聽房間匿名投票（跨手機即時跳動）
+    // 3. 監聽房間匿名投票（跨手機即時跳動）
     function listenToRoomVotes(roomId) {
       if (unsubscribeVotes) unsubscribeVotes();
       const votesRef = collection(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${roomId}_votes`);
       unsubscribeVotes = onSnapshot(votesRef, (snapshot) => {
         const list = [];
         snapshot.forEach(d => list.push(d.data()));
-        if (list.length > 0) {
-          anonymousVotes = list;
-          const cnt = document.getElementById('vote-count');
-          if (cnt) cnt.innerText = list.length;
-        }
+        anonymousVotes = list;
+        const cnt = document.getElementById('vote-count');
+        if (cnt) cnt.innerText = list.length;
       }, (err) => console.warn('同步監聽錯誤:', err));
     }
 
-    // 3. 擴充建立房間：自動產生 6 碼房間代碼並開啟分享列
+    // 4. 擴充建立房間：自動產生 6 碼房間代碼並開啟分享列
     const origCreateRoom = window.createRoom;
     window.createRoom = async function() {
       await origCreateRoom();
       if (roomConfig.mode === 'group') {
         currentRoomId = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const shareBar = document.getElementById('share-room-bar');
-        if (shareBar) shareBar.classList.remove('hidden');
-        const codeEl = document.getElementById('room-code-display');
-        if (codeEl) codeEl.innerText = currentRoomId;
+        applyRoomUI(currentRoomId, true);
         if (fbUser) {
           try {
             await setDoc(doc(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${currentRoomId}`), {
@@ -2061,7 +2062,7 @@ ${socialRulePrompt}
       }
     };
 
-    // 4. 擴充送出偏好：同步寫入雲端
+    // 5. 擴充送出偏好：同步寫入雲端
     const origSubmitVote = window.submitAnonymousVote;
     window.submitAnonymousVote = async function() {
       const budget = parseInt(document.getElementById('budget-slider').value, 10);
@@ -2080,7 +2081,7 @@ ${socialRulePrompt}
       origSubmitVote();
     };
 
-    // 5. 一鍵複製邀請連結
+    // 6. 一鍵複製「給朋友的邀請連結」
     window.copyInviteLink = function() {
       if (!currentRoomId) return;
       const base = window.location.href.split('?')[0];
@@ -2091,7 +2092,21 @@ ${socialRulePrompt}
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      if (typeof showToast === 'function') showToast(`已複製邀請連結（房間 ${currentRoomId}）！`);
+      if (typeof showToast === 'function') showToast(`已複製朋友邀請連結（房間 ${currentRoomId}）！`);
+    };
+
+    // 7. 一鍵複製「主揪管理人返回連結」
+    window.copyAdminLink = function() {
+      if (!currentRoomId) return;
+      const base = window.location.href.split('?')[0];
+      const url = `${base}?room=${currentRoomId}&admin=1`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (typeof showToast === 'function') showToast('已複製主揪返回連結！請存在記事本或 LINE Keep');
     };
   </script>
 </body>
