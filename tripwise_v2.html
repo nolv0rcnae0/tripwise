@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TripWise 旅遊調解員｜團體與獨旅智慧規劃</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 26px;
+      width: 26px;
+      border-radius: 50%;
+      background: #EA580C;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+      cursor: pointer;
+      margin-top: -10px;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #FDBA74 0%, #FB923C 50%, #0284C7 100%);
+      border-radius: 999px;
+    }
+    .premium-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    .card-transition {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-transition:active {
+      transform: scale(0.97);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed #E2E8F0;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FAF8F5;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .ticket-divider::before { left: -30px; }
+    .ticket-divider::after { right: -30px; }
+  </style>
+</head>
+<body class="antialiased pb-28">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-stone-200/80 px-4 py-3.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-700 to-indigo-800 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="compass" class="w-4 h-4 stroke-[2]"></i>
+        </div>
+        <div>
+          <h1 class="font-black text-sm tracking-tight text-slate-900">TripWise 旅遊調解員</h1>
+          <p class="text-[11px] text-slate-500">高共識匿名旅行企劃</p>
+        </div>
+      </div>
+      <div class="flex gap-1 bg-stone-200/70 p-1 rounded-full text-[11px] font-bold">
+        <button type="button" onclick="switchStep(1)" id="nav-1" class="px-3 py-1 rounded-full bg-sky-800 text-white shadow-2xs transition">1.建房</button>
+        <button type="button" onclick="switchStep(2)" id="nav-2" class="px-3 py-1 rounded-full text-slate-600 transition">2.偏好</button>
+        <button type="button" onclick="switchStep(3)" id="nav-3" class="px-3 py-1 rounded-full text-slate-600 transition">3.行程</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-6">
+
+    <!-- ==================== 步驟 1：雜誌封面式建房頁 ==================== -->
+    <section id="step-1" class="space-y-5">
+      <div class="pt-1 pb-2 px-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100/80 text-orange-800 text-[11px] font-bold rounded-full mb-3 whitespace-nowrap">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>CURATED GROUP & SOLO TRIP</span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          輕鬆規劃每一趟旅程
+        </h2>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">匿名收集預算與偏好，快速生成專屬路線。</p>
+      </div>
+
+      <div class="premium-card rounded-3xl p-5 space-y-5 relative overflow-hidden">
+        <div class="w-36 h-36 rounded-full bg-gradient-to-br from-orange-200/35 to-sky-200/35 blur-2xl absolute -top-12 -right-12 pointer-events-none"></div>
+
+        <!-- 出遊型態 -->
+        <div class="bg-stone-100 p-1 rounded-2xl grid grid-cols-2 gap-1" id="mode-options">
+          <button type="button" onclick="selectTripMode('group', this)" class="mode-btn py-2.5 px-3 rounded-xl bg-white text-sky-900 shadow-2xs text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="users" class="w-4 h-4 text-sky-700 stroke-[2]"></i>
+            <span>多人團體調解</span>
+          </button>
+          <button type="button" onclick="selectTripMode('solo', this)" class="mode-btn py-2.5 px-3 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-2 hover:text-slate-800 transition">
+            <i data-lucide="user" class="w-4 h-4 stroke-[2]"></i>
+            <span>單人獨旅精算</span>
+          </button>
+        </div>
+
+        <!-- 目的地大字輸入框 -->
+        <div class="bg-stone-50/90 rounded-2xl p-4 border border-stone-200/80 focus-within:border-sky-600 focus-within:bg-white transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">DESTINATION · 目的地</span>
+            <span class="text-[10px] font-bold text-orange-600" id="min-budget-preview">動態估價</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 stroke-[2] shrink-0"></i>
+            <input type="text" id="dest-input" value="日本東京" oninput="previewBudgetEstimate()" placeholder="輸入城市或國家，例如：巴黎、東京、冰島"
+              class="w-full bg-transparent outline-none text-lg font-black text-slate-900 placeholder:text-slate-300 placeholder:font-medium" />
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1.5 pl-7" id="region-tier-label">建立時自動聯網估算全球物價</div>
+        </div>
+
+        <!-- 天數與月份並列 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-stone-50/90 rounded-2xl p-3.5 border border-stone-200/80 min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5 whitespace-nowrap">DURATION · 天數</span>
+            <div class="flex items-center justify-between gap-1">
+              <button type="button" onclick="adjustDays(-1)" class="w-8 h-8 shrink-0 rounded-xl bg-white border border-slate-200 hover:bg-orange-50 text-slate-700 flex items-center justify-center shadow-2xs select-none">
+                <i data-lucide="minus" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+              </button>
+              <div class="text-center whitespace-nowrap flex items-baseline justify-center">
+                <input type="number" id="days-input-num" value="5" min="2" max="30" onchange="setDaysDirectly(this.value)" class="w-7 text-center text-base font-black text-slate-900 outline-none bg-transparent p-0" />
+                <span class="text-xs font-bold text-slate-700">天</span>
+                <span id="nights-display" class="text-[11px] text-slate-400 ml-0.5">4夜</span>
+              </div>
+              <button type="button" onclick="adjustDays(1)" class="w-8 h-8 shrink-0 rounded-xl bg-white border border-slate-200 hover:bg-orange-50 text-slate-700 flex items-center justify-center shadow-2xs select-none">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-stone-50/90 rounded-2xl p-3.5 border border-stone-200/80 min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5 whitespace-nowrap">SEASON · 出發月份</span>
+            <select id="month-input" class="w-full h-8 bg-transparent text-sm font-black text-slate-900 outline-none cursor-pointer">
+              <option value="1月（冬季）">1 月 · 冬季</option>
+              <option value="2月（冬季）">2 月 · 冬季</option>
+              <option value="3月（初春）">3 月 · 初春</option>
+              <option value="4月（春季賞櫻）" selected>4 月 · 春季</option>
+              <option value="5月（春末）">5 月 · 春末</option>
+              <option value="6月（初夏）">6 月 · 初夏</option>
+              <option value="7月（盛夏）">7 月 · 盛夏</option>
+              <option value="8月（盛夏）">8 月 · 盛夏</option>
+              <option value="9月（初秋）">9 月 · 初秋</option>
+              <option value="10月（秋季）">10 月 · 秋季</option>
+              <option value="11月（深秋賞楓）">11 月 · 深秋</option>
+              <option value="12月（冬季聖誕）">12 月 · 聖誕</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 航班時段 -->
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">FLIGHT TIMING · 預計航班時段</span>
+          <div class="grid grid-cols-3 gap-2" id="flight-options">
+            <button type="button" onclick="selectFlight(this, '早去晚回')" class="flight-btn py-2.5 px-2 rounded-xl border-2 border-sky-700 bg-sky-700 text-white text-xs font-bold transition whitespace-nowrap">早去晚回</button>
+            <button type="button" onclick="selectFlight(this, '午去午回')" class="flight-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-stone-50 transition whitespace-nowrap">午去午回</button>
+            <button type="button" onclick="selectFlight(this, '紅眼/長途跨夜')" class="flight-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-stone-50 transition whitespace-nowrap">紅眼/長途</button>
+          </div>
+        </div>
+
+        <button type="button" id="create-room-btn" onclick="createRoom()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-800 hover:to-indigo-800 text-white font-bold text-sm shadow-lg shadow-sky-700/20 transition flex items-center justify-center gap-2 whitespace-nowrap">
+          <span>開始設定匿名偏好</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 2：分頁式互動偏好工作室 ==================== -->
+    <section id="step-2" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-sky-900 to-indigo-950 text-white rounded-2xl px-4 py-3.5 shadow-sm flex items-center justify-between">
+        <div>
+          <div id="room-mode-badge" class="flex items-center gap-1.5 text-[10px] text-teal-300 font-bold mb-0.5">
+            <i data-lucide="lock" class="w-3 h-3 stroke-[2]"></i>
+            <span>100% 匿名模式 · 無個人紀錄</span>
+          </div>
+          <h2 class="text-base font-bold tracking-tight" id="room-title-display">日本東京・5天4夜</h2>
+          <p class="text-[11px] text-sky-200/80" id="room-sub-display">4月出發 ｜ 早去晚回</p>
+        </div>
+        <div id="vote-count-box" class="text-right bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+          <div class="text-[9px] text-sky-200">已彙整</div>
+          <div class="text-base font-black text-white"><span id="vote-count">0</span> <span class="text-[10px] font-normal">份</span></div>
+        </div>
+      </div>
+
+      <!-- 跨手機同步邀請列（多人模式顯示） -->
+      <div id="share-room-bar" class="hidden bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="text-[11px] text-sky-900">
+          <span class="font-bold">房間代碼：</span>
+          <span id="room-code-display" class="font-black tracking-widest bg-white px-2 py-0.5 rounded-md border border-sky-200">----</span>
+        </div>
+        <button type="button" onclick="copyInviteLink()" class="px-3 py-1.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+          <i data-lucide="share-2" class="w-3 h-3"></i>
+          <span>複製邀請連結</span>
+        </button>
+      </div>
+
+      <!-- 橫向分類導覽膠囊列 -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1" id="pref-tabs">
+        <button type="button" onclick="switchPrefTab('budget')" id="ptab-budget" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
+          <i data-lucide="wallet" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>1. 預算與步調</span>
+        </button>
+        <button type="button" onclick="switchPrefTab('play')" id="ptab-play" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="compass" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>2. 玩樂體驗</span>
+        </button>
+        <button type="button" onclick="switchPrefTab('food')" id="ptab-food" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="utensils" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>3. 美食氛圍</span>
+        </button>
+        <button type="button" onclick="switchPrefTab('comfort')" id="ptab-comfort" class="pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span>4. 體力與許願</span>
+        </button>
+      </div>
+
+      <!-- 分頁一：預算與步調 -->
+      <div id="ppanel-budget" class="pref-panel space-y-4">
+        <div class="premium-card rounded-3xl p-5 space-y-4 relative overflow-hidden">
+          <div class="w-32 h-32 rounded-full bg-gradient-to-br from-orange-100/60 to-sky-100/60 blur-2xl absolute -top-10 -right-10 pointer-events-none"></div>
+
+          <div class="flex justify-between items-start gap-2 relative z-10">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70 text-[10px] font-bold tracking-wider">
+                <i data-lucide="wallet" class="w-3 h-3 stroke-[2]"></i>
+                <span>含機加酒總預算</span>
+              </span>
+              <h3 class="text-base font-black text-slate-900 mt-1.5">每人總預算上限</h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="budget-display" class="text-2xl font-black text-orange-600 tracking-tight">$25,000</span>
+              <div id="budget-desc" class="text-[10px] font-bold text-sky-700 mt-0.5">均衡配置</div>
+            </div>
+          </div>
+
+          <!-- 1. 總預算滑桿 -->
+          <div class="py-1 relative z-10">
+            <input type="range" id="budget-slider" min="20000" max="60000" step="2500" value="25000" oninput="updateBudgetUI(this.value)" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium mt-2" id="budget-ticks">
+              <span>$20k 門檻</span>
+              <span>$35k 適中</span>
+              <span>$50k 質感</span>
+              <span>$60k+ 充裕</span>
+            </div>
+          </div>
+
+          <!-- 2. 顯眼 3 選 1 花費重心卡片 -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100 relative z-10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-sky-800 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+                <span class="text-xs font-bold text-slate-900">選擇預算分配重心</span>
+              </div>
+              <span id="fh-lock-badge" class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200/60 hidden whitespace-nowrap">機加酒已鎖定</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="spending-priority-options">
+              <button type="button" onclick="selectSpendingPriority('balanced', this)" class="sprio-btn p-2.5 rounded-2xl border-2 border-sky-700 bg-sky-50/70 text-sky-900 shadow-sm text-center transition card-transition flex flex-col items-center justify-center gap-1">
+                <span class="w-7 h-7 rounded-xl bg-sky-700 text-white flex items-center justify-center">
+                  <i data-lucide="scale" class="w-3.5 h-3.5 stroke-[2]"></i>
+                </span>
+                <span class="text-[11px] font-black leading-tight whitespace-nowrap">均衡配置</span>
+                <span class="text-[9px] text-sky-700/80 font-medium leading-tight whitespace-nowrap">經濟艙＋商旅</span>
+              </button>
+              <button type="button" onclick="selectSpendingPriority('eat_play', this)" class="sprio-btn p-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:border-orange-300 text-center transition card-transition flex flex-col items-center justify-center gap-1">
+                <span class="w-7 h-7 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                  <i data-lucide="utensils" class="w-3.5 h-3.5 stroke-[2]"></i>
+                </span>
+                <span class="text-[11px] font-bold leading-tight whitespace-nowrap">省住重吃玩</span>
+                <span class="text-[9px] text-slate-400 font-medium leading-tight whitespace-nowrap">鎖定平價住宿</span>
+              </button>
+              <button type="button" onclick="selectSpendingPriority('comfort_stay', this)" class="sprio-btn p-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-center transition card-transition flex flex-col items-center justify-center gap-1">
+                <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="bed-double" class="w-3.5 h-3.5 stroke-[2]"></i>
+                </span>
+                <span class="text-[11px] font-bold leading-tight whitespace-nowrap">重機加酒</span>
+                <span class="text-[9px] text-slate-400 font-medium leading-tight whitespace-nowrap">優先升級住飛</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 彩色比例條 + 精緻三格明細卡 -->
+          <div class="bg-stone-50/90 rounded-2xl p-3.5 border border-stone-200/70 space-y-3 relative z-10">
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-stone-200/70">
+              <div id="bar-fh" class="bg-sky-600 transition-all duration-300" style="width: 55%"></div>
+              <div id="bar-basic" class="bg-teal-500 transition-all duration-300" style="width: 23%"></div>
+              <div id="bar-fun" class="bg-orange-400 transition-all duration-300" style="width: 22%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 text-center shadow-2xs">
+                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-slate-500">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                  <span>機加酒</span>
+                </div>
+                <div id="bd-flight-hotel" class="text-xs font-black text-slate-900 mt-1">$13,500</div>
+                <div id="bd-fh-sub" class="text-[9px] text-slate-400 mt-0.5 truncate">經濟艙含住</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 text-center shadow-2xs">
+                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-slate-500">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                  <span>吃喝交通</span>
+                </div>
+                <div id="bd-basic" class="text-xs font-black text-slate-900 mt-1">$6,000</div>
+                <div class="text-[9px] text-slate-400 mt-0.5 truncate">當地基本開銷</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-orange-200/60 text-center shadow-2xs">
+                <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-orange-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                  <span>娛樂購物</span>
+                </div>
+                <div id="bd-fun" class="text-xs font-black text-orange-600 mt-1">$5,500</div>
+                <div class="text-[9px] text-orange-500/80 mt-0.5 truncate">自由血拼吃大餐</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="budget-floor-note" class="hidden"></div>
+        </div>
+
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div>
+            <span class="text-[10px] font-bold text-sky-700 uppercase tracking-widest">DAILY RHYTHM</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">理想出門時間</h3>
+            <div class="grid grid-cols-3 gap-2 mt-2.5" id="pace-options">
+              <button type="button" onclick="selectRadio('pace', 'sleep_in', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <i data-lucide="moon" class="w-4 h-4 mx-auto mb-1.5 text-sky-600 stroke-[1.75]"></i>
+                <div class="text-xs font-bold text-slate-800">睡到自然醒</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">10:30後出發</div>
+              </button>
+              <button type="button" onclick="selectRadio('pace', 'normal', this)" class="pace-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+                <i data-lucide="coffee" class="w-4 h-4 mx-auto mb-1.5 text-white stroke-[1.75]"></i>
+                <div class="text-xs font-bold">標準剛剛好</div>
+                <div class="text-[10px] text-sky-100 mt-0.5">09:30出發</div>
+              </button>
+              <button type="button" onclick="selectRadio('pace', 'early', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <i data-lucide="zap" class="w-4 h-4 mx-auto mb-1.5 text-orange-500 stroke-[1.75]"></i>
+                <div class="text-xs font-bold text-slate-800">早起特種兵</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">08:00衝景點</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="social-group-box" class="pt-4 border-t border-slate-100">
+            <h3 class="text-base font-bold text-slate-900">團體行動與獨處接受度</h3>
+            <div class="grid grid-cols-3 gap-2 mt-2.5" id="social-options">
+              <button type="button" onclick="selectRadio('social', 'together', this)" class="social-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+                <i data-lucide="users" class="w-4 h-4 mx-auto mb-1.5 text-white stroke-[1.75]"></i>
+                <div class="text-xs font-bold">全程一起走</div>
+                <div class="text-[10px] text-sky-100 mt-0.5">怕走散/要有伴</div>
+              </button>
+              <button type="button" onclick="selectRadio('social', 'mall_split', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <i data-lucide="store" class="w-4 h-4 mx-auto mb-1.5 text-sky-600 stroke-[1.75]"></i>
+                <div class="text-xs font-bold text-slate-800">同商圈小分組</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">各自逛1hr集合</div>
+              </button>
+              <button type="button" onclick="selectRadio('social', 'free_explore', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+                <i data-lucide="compass" class="w-4 h-4 mx-auto mb-1.5 text-teal-600 stroke-[1.75]"></i>
+                <div class="text-xs font-bold text-slate-800">接受分頭獨處</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">半天各自探索OK</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="switchPrefTab('play')" class="w-full py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 text-sky-800 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition">
+          <span>下一步：挑選玩樂體驗</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+
+      <!-- 分頁二：玩樂與景點 -->
+      <div id="ppanel-play" class="pref-panel hidden space-y-4">
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-teal-700 uppercase tracking-widest">EXPERIENCE & SIGHTS</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">最想體驗哪種玩法？</h3>
+            </div>
+            <div class="flex gap-1 text-[10px] font-bold">
+              <span class="px-2 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">1下超想</span>
+              <span class="px-2 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80">2下避免</span>
+            </div>
+          </div>
+          <div id="play-cards-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="switchPrefTab('budget')" class="py-3 rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2]"></i>
+            <span>上一步</span>
+          </button>
+          <button type="button" onclick="switchPrefTab('food')" class="py-3 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 text-sky-800 font-bold text-xs flex items-center justify-center gap-1">
+            <span>下一步：美食氛圍</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 分頁三：美食與用餐氛圍 -->
+      <div id="ppanel-food" class="pref-panel hidden space-y-4">
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-orange-600 uppercase tracking-widest">DINING VIBE</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">吃東西最在意什麼？</h3>
+            </div>
+            <div class="flex gap-1 text-[10px] font-bold">
+              <span class="px-2 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">1下超想</span>
+              <span class="px-2 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80">2下避免</span>
+            </div>
+          </div>
+          <div id="food-cards-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="switchPrefTab('play')" class="py-3 rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2]"></i>
+            <span>上一步</span>
+          </button>
+          <button type="button" onclick="switchPrefTab('comfort')" class="py-3 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 text-sky-800 font-bold text-xs flex items-center justify-center gap-1">
+            <span>下一步：體力與許願</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 分頁四：住宿舒適度與許願 -->
+      <div id="ppanel-comfort" class="pref-panel hidden space-y-4">
+        <div class="premium-card rounded-3xl p-5 space-y-4">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">COMFORT & WISHES</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">在意的舒適細節（可複選）</h3>
+          </div>
+          <div id="comfort-chips" class="flex flex-wrap gap-2"></div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700 mb-2">私心許願的景點或餐廳（選填，可留白）</label>
+            <input type="text" id="wish-input" placeholder="例如：想吃敘敘苑、想去環球影城"
+              class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-stone-50/70 focus:bg-white text-xs outline-none focus:border-sky-600 transition" />
+          </div>
+        </div>
+
+        <div id="group-admin-panel" class="bg-orange-50/80 border border-orange-200/80 rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-orange-900 flex items-center gap-1.5">
+              <i data-lucide="settings-2" class="w-3.5 h-3.5 text-orange-600 stroke-[2]"></i>
+              <span>演示控制台（模擬旅伴加入）</span>
+            </span>
+          </div>
+          <button type="button" onclick="simulateFriendsVotes()" class="w-full py-2.5 px-3 rounded-xl bg-white border border-orange-200 text-orange-900 text-xs font-bold hover:bg-orange-50 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-orange-600 stroke-[2]"></i>
+            <span>+ 模擬加入 3 位不同性格旅伴的匿名意見</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部懸浮行動條 -->
+      <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3">
+        <div class="max-w-lg mx-auto flex gap-2">
+          <button type="button" id="submit-vote-btn" onclick="submitAnonymousVote()" class="flex-1 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 stroke-[2]"></i>
+            <span>匿名送出我的偏好</span>
+          </button>
+          <button type="button" id="finish-collect-btn" onclick="generateMediatedPlans()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-700 to-indigo-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2]"></i>
+            <span>結算生成行程</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 3：AI 調解結果 ==================== -->
+    <section id="step-3" class="hidden space-y-4">
+      <div id="loading-box" class="hidden premium-card rounded-3xl p-8 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-orange-50 text-orange-600">
+          <i data-lucide="loader-2" class="w-6 h-6 animate-spin stroke-[2]"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">正在聯網為您規劃專屬攻略...</h3>
+        <p id="loading-status" class="text-xs text-slate-500 leading-relaxed">正在搜尋當地交通、住宿選項與必吃餐廳...</p>
+      </div>
+
+      <div id="result-container" class="space-y-4">
+        <!-- 調解總結報告 -->
+        <div class="premium-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-3 py-1 bg-sky-50 text-sky-800 border border-sky-200/70 text-[11px] font-bold rounded-full flex items-center gap-1.5">
+              <i data-lucide="scale" class="w-3.5 h-3.5 text-sky-600 stroke-[2]"></i>
+              <span id="report-badge-text">匿名調解小報告</span>
+            </span>
+            <span class="text-xs text-slate-400 font-medium" id="result-meta">共 4 份匿名意見</span>
+          </div>
+          <p id="mediation-summary" class="text-xs text-slate-700 leading-relaxed bg-stone-50 p-3.5 rounded-2xl border border-stone-200/60"></p>
+          <div id="mediation-tags" class="flex flex-wrap gap-1.5 mt-3"></div>
+        </div>
+
+        <!-- 方案切換器 -->
+        <div class="grid grid-cols-2 gap-1.5 bg-stone-200/80 p-1 rounded-2xl">
+          <button type="button" onclick="selectPlan(0)" id="plan-tab-0" class="py-2.5 px-3 rounded-xl bg-white text-sky-900 font-bold text-xs shadow-2xs transition">
+            方案 A：經典平衡版
+          </button>
+          <button type="button" onclick="selectPlan(1)" id="plan-tab-1" class="py-2.5 px-3 rounded-xl text-slate-600 font-medium text-xs transition">
+            方案 B：深度慢活版
+          </button>
+        </div>
+
+        <!-- 登機證造型行前企劃書 -->
+        <div class="premium-card rounded-3xl p-5 space-y-4 overflow-hidden">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-orange-600 uppercase tracking-widest">BOARDING PASS · 企劃總覽</span>
+              <h3 class="text-base font-black text-slate-900 mt-0.5" id="plan-title">方案 A：經典平衡版</h3>
+            </div>
+            <span class="shrink-0 text-[11px] font-bold text-sky-800 bg-sky-50 px-3 py-1.5 rounded-full border border-sky-200/70" id="plan-budget-badge">預估 $25,000/人</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed" id="plan-desc"></p>
+
+          <div class="ticket-divider my-2"></div>
+
+          <!-- 3 選 1 住宿推薦 -->
+          <div class="bg-stone-50/90 p-3.5 rounded-2xl border border-stone-200/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="bed-double" class="w-4 h-4 text-sky-700 stroke-[2]"></i>
+                <span id="hotel-section-title">住宿建議（點選切換心儀飯店）</span>
+              </div>
+              <span class="text-[10px] text-slate-400">點選可套用</span>
+            </div>
+            <div id="hotel-options-list" class="space-y-2"></div>
+          </div>
+
+          <!-- 簽證、換匯與支付攻略 -->
+          <div class="bg-orange-50/50 p-3.5 rounded-2xl border border-orange-200/60 space-y-2">
+            <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-4 h-4 text-orange-600 stroke-[2]"></i>
+              <span>簽證入境 · 換匯與當地支付攻略</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs text-slate-700 leading-relaxed">
+              <div><span class="font-bold text-slate-900">入境簽證：</span><span id="prep-visa"></span></div>
+              <div><span class="font-bold text-slate-900">換匯建議：</span><span id="prep-exchange"></span></div>
+              <div><span class="font-bold text-slate-900">支付習慣：</span><span id="prep-payment"></span></div>
+            </div>
+          </div>
+
+          <!-- 氣候穿搭與交通票券 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-stone-50/90 p-3.5 rounded-2xl border border-stone-200/70">
+              <div class="text-xs font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-500 stroke-[2]"></i>
+                <span>氣候與穿搭</span>
+              </div>
+              <div class="text-xs text-slate-600 leading-relaxed" id="prep-weather"></div>
+            </div>
+            <div class="bg-stone-50/90 p-3.5 rounded-2xl border border-stone-200/70">
+              <div class="text-xs font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                <i data-lucide="train-front" class="w-4 h-4 text-teal-600 stroke-[2]"></i>
+                <span>交通卡與移動</span>
+              </div>
+              <div class="text-xs text-slate-600 leading-relaxed" id="prep-transport"></div>
+            </div>
+          </div>
+
+          <!-- 可收合：出國必備防踩雷錦囊（6 大細節） -->
+          <div class="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 overflow-hidden">
+            <button type="button" onclick="toggleTipsDrawer()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-indigo-50/80 transition">
+              <span class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-indigo-600 stroke-[2]"></i>
+                <span>出國必備防踩雷錦囊（文化/小費/電壓/App/治安）</span>
+              </span>
+              <i id="tips-chevron" data-lucide="chevron-down" class="w-4 h-4 text-indigo-600 transition-transform duration-200"></i>
+            </button>
+            <div id="tips-drawer-content" class="hidden px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="hand-coins" class="w-3.5 h-3.5 text-orange-600"></i><span>文化禁忌與小費</span></div>
+                <p id="tip-culture" class="text-slate-600">日本/韓國給小費失禮；歐美餐廳約 15~20%、泰國床頭/按摩適度小費。留意各國電子煙禁令與寺廟服裝規範。</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5 text-sky-600"></i><span>電壓插座與網路</span></div>
+                <p id="tip-power" class="text-slate-600">出發前確認插座規格（雙平/雙圓/英規三腳）與 100V/220V 電壓；建議提前準備 eSIM 或漫遊，特定地區留意 VPN 需求。</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-teal-600"></i><span>當地必備 App</span></div>
+                <p id="tip-apps" class="text-slate-600">東南亞叫車必備 Grab、韓國導航改用 Naver Map、中國大陸建議高德地圖搭配支付寶/微信，歐美可準備 Uber/Bolt。</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i><span>治安警示與防詐</span></div>
+                <p id="tip-safety" class="text-slate-600">背包背胸前留意地鐵扒手與飛車搶劫，避免夜晚獨行偏僻巷弄，對路邊強迫推銷與不明愛心募款保持警覺。</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="phone-call" class="w-3.5 h-3.5 text-indigo-600"></i><span>緊急電話與保險</span></div>
+                <p id="tip-emergency" class="text-slate-600">存好當地報警/救護車專線與台灣駐外急難救助電話；海外就醫費用高昂，務必投保含醫療與不便險的旅平險。</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-cyan-600"></i><span>飲水與廁所文化</span></div>
+                <p id="tip-water" class="text-slate-600">確認當地自來水是否可生飲（東南亞/大陸建議買瓶裝水）；歐洲多數車站與景點廁所需投幣付費，身上請備零錢。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 每日行程時間軸清單 -->
+        <div id="daily-itinerary-list" class="space-y-3"></div>
+
+        <!-- 參考資料來源（聯網成功時顯示） -->
+        <div id="sources-box" class="hidden premium-card rounded-3xl p-4 space-y-2">
+          <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-sky-600 stroke-[2]"></i>
+            <span>即時聯網參考來源</span>
+          </div>
+          <div id="sources-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 免重投微調區塊 -->
+        <div class="premium-card rounded-3xl p-5 space-y-3">
+          <div>
+            <span class="text-[10px] font-bold text-orange-600 uppercase tracking-widest">QUICK TWEAK</span>
+            <h4 class="text-sm font-bold text-slate-900 mt-0.5">臨時想到新需求？免重投直接微調</h4>
+          </div>
+          <div id="tweak-history-tags" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input type="text" id="tweak-input" placeholder="例如：第三天想多留時間逛百貨"
+              class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-stone-50 text-xs outline-none focus:border-sky-600 focus:bg-white transition" />
+            <button type="button" onclick="applyTweakRequest()" class="shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-bold transition">
+              套用微調
+            </button>
+          </div>
+        </div>
+
+        <!-- 一鍵複製分享按鈕 -->
+        <button type="button" onclick="copyLineFormat()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition whitespace-nowrap">
+          <i data-lucide="copy" class="w-4 h-4 stroke-[2]"></i>
+          <span>一鍵複製完整攻略文字（可貼 LINE 群組）</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 當日詳情彈窗（含外部地圖/照片/食記直連） -->
+  <div id="day-modal" onclick="closeDayModal(event)" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="modal-day-badge" class="px-2.5 py-0.5 bg-sky-800 text-white text-[10px] font-bold rounded-full">DAY 1</span>
+          <h3 id="modal-day-title" class="text-base font-black text-slate-900 mt-1">當日主題</h3>
+        </div>
+        <button type="button" onclick="closeDayModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-[11px]">
+        <div class="bg-sky-50 border border-sky-200/70 p-2.5 rounded-xl">
+          <div class="font-bold text-sky-900 mb-0.5">必付預估</div>
+          <div id="modal-fixed-cost" class="text-slate-600"></div>
+        </div>
+        <div class="bg-orange-50 border border-orange-200/70 p-2.5 rounded-xl">
+          <div class="font-bold text-orange-900 mb-0.5">自由消費預估</div>
+          <div id="modal-optional-cost" class="text-slate-600"></div>
+        </div>
+      </div>
+
+      <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200/80 space-y-2 text-xs leading-relaxed">
+        <div><span class="font-bold text-sky-800">行程動線：</span><span id="modal-play-detail" class="text-slate-700"></span></div>
+        <div><span class="font-bold text-orange-800">餐飲建議：</span><span id="modal-eat-detail" class="text-slate-700"></span></div>
+        <div><span class="font-bold text-teal-800">交通轉乘：</span><span id="modal-move-detail" class="text-slate-600"></span></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-800">點選查看外部真實地圖、照片與評價</div>
+        <div id="modal-spots-links" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示框 -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+    提示訊息
+  </div>
+
+  <script>
+    // ==================== 狀態與資料定義 ====================
+    const PLAY_CARDS = [
+      { id: 'landmark', icon: 'landmark', tag: '必去', accent: 'sky', title: '經典地標打卡', sub: '代表景點・城市巡禮' },
+      { id: 'activity', icon: 'ferris-wheel', tag: '體驗', accent: 'orange', title: '樂園/手作體驗', sub: '遊樂園/和服/DIY' },
+      { id: 'shopping', icon: 'shopping-bag', tag: '採買', accent: 'rose', title: '百貨藥妝血拼', sub: 'Outlet/潮流商圈' },
+      { id: 'photo', icon: 'camera', tag: '出片', accent: 'indigo', title: '網美質感街區', sub: '設計建築/觀景台' },
+      { id: 'nature', icon: 'trees', tag: '療癒', accent: 'teal', title: '自然風景放鬆', sub: '看海/森林/溫泉' },
+      { id: 'culture', icon: 'building', tag: '人文', accent: 'amber', title: '古蹟博物館', sub: '寺廟/美術館/老街' },
+      { id: 'festival', icon: 'sparkles', tag: '限定', accent: 'rose', title: '季節/節慶活動', sub: '賞櫻/賞楓/市集' },
+      { id: 'daytrip', icon: 'map', tag: '探索', accent: 'sky', title: '近郊一日遊', sub: '離島/小鎮/秘境' }
+    ];
+
+    const FOOD_CARDS = [
+      { id: 'local_food', icon: 'soup', tag: '道地', accent: 'orange', title: '在地平價小吃', sub: '夜市/市場/巷弄美食' },
+      { id: 'famous_food', icon: 'flame', tag: '話題', accent: 'rose', title: '排隊網紅名店', sub: '願意排隊吃名店' },
+      { id: 'no_queue', icon: 'clock', tag: '效率', accent: 'teal', title: '免久候可訂位', sub: '優先選可預約餐廳' },
+      { id: 'cafe_dessert', icon: 'cake-slice', tag: '午茶', accent: 'amber', title: '質感咖啡甜點', sub: '手沖咖啡/下午茶' },
+      { id: 'nightlife', icon: 'wine', tag: '微醺', accent: 'indigo', title: '居酒屋/酒吧', sub: '串燒小酌/夜景' },
+      { id: 'feast', icon: 'utensils', tag: '大餐', accent: 'orange', title: '高檔燒肉鍋物', sub: '和牛/海鮮大餐' },
+      { id: 'brunch', icon: 'croissant', tag: '悠閒', accent: 'amber', title: '人氣早午餐', sub: '睡飽吃豐盛早午餐' },
+      { id: 'healthy', icon: 'salad', tag: '輕盈', accent: 'teal', title: '蔬食/清爽輕食', sub: '沙拉碗/原型料理' }
+    ];
+
+    const ACCENT_MAP = {
+      sky: 'bg-sky-100/90 text-sky-700',
+      orange: 'bg-orange-100/90 text-orange-700',
+      rose: 'bg-rose-100/90 text-rose-700',
+      indigo: 'bg-indigo-100/90 text-indigo-700',
+      teal: 'bg-teal-100/90 text-teal-700',
+      amber: 'bg-amber-100/90 text-amber-700'
+    };
+
+    const COMFORT_CHIPS = [
+      { id: 'less_walk', label: '少走路/累了搭車' },
+      { id: 'near_station', label: '飯店要離車站超近' },
+      { id: 'nice_hotel', label: '住宿要漂亮好拍' },
+      { id: 'not_rushed', label: '每日最多2-3個點' },
+      { id: 'diet_care', label: '不吃生食或有忌口' }
+    ];
+
+    let roomConfig = {
+      mode: 'group',
+      dest: '日本東京',
+      days: 5,
+      month: '4月（春季賞櫻）',
+      flight: '早去晚回',
+      minBudget: 20000,
+      maxBudget: 65000,
+      budgetNote: '',
+      budgetTier: 'budget',
+      spendingPriority: 'balanced'
+    };
+
+    let currentCardStates = {};
+    let selectedComfort = new Set();
+    let currentPace = 'normal';
+    let currentSocial = 'together';
+    let anonymousVotes = [];
+    let extraTweaks = [];
+    let generatedPlans = [];
+    let activePlanIdx = 0;
+    let selectedHotelIdx = 0;
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    }
+
+    function selectSpendingPriority(priority, btn) {
+      roomConfig.spendingPriority = priority;
+      const styles = {
+        balanced: {
+          active: 'border-2 border-sky-700 bg-sky-50/70 text-sky-900 shadow-sm',
+          iconActive: 'bg-sky-700 text-white',
+          iconIdle: 'bg-sky-50 text-sky-600',
+          subActive: 'text-sky-700/80'
+        },
+        eat_play: {
+          active: 'border-2 border-orange-500 bg-orange-50/70 text-orange-900 shadow-sm',
+          iconActive: 'bg-orange-500 text-white',
+          iconIdle: 'bg-orange-50 text-orange-600',
+          subActive: 'text-orange-700/80'
+        },
+        comfort_stay: {
+          active: 'border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 shadow-sm',
+          iconActive: 'bg-indigo-600 text-white',
+          iconIdle: 'bg-indigo-50 text-indigo-600',
+          subActive: 'text-indigo-700/80'
+        }
+      };
+      const order = ['balanced', 'eat_play', 'comfort_stay'];
+      document.querySelectorAll('.sprio-btn').forEach((b, idx) => {
+        const key = order[idx];
+        const s = styles[key];
+        const isActive = key === priority;
+        b.className = `sprio-btn p-2.5 rounded-2xl text-center transition card-transition flex flex-col items-center justify-center gap-1 ${isActive ? s.active : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`;
+        const spans = b.querySelectorAll('span');
+        if (spans[0]) spans[0].className = `w-7 h-7 rounded-xl flex items-center justify-center ${isActive ? s.iconActive : s.iconIdle}`;
+        if (spans[1]) spans[1].className = `text-[11px] leading-tight whitespace-nowrap ${isActive ? 'font-black' : 'font-bold'}`;
+        if (spans[2]) spans[2].className = `text-[9px] font-medium leading-tight whitespace-nowrap ${isActive ? s.subActive : 'text-slate-400'}`;
+      });
+      const slider = document.getElementById('budget-slider');
+      if (slider) updateBudgetUI(slider.value);
+    }
+
+    function selectBudgetTier(tier, btn) {
+      roomConfig.budgetTier = tier;
+      document.querySelectorAll('.btier-btn').forEach(b => {
+        b.className = 'btier-btn py-2 px-2 rounded-xl text-slate-500 text-[11px] font-bold hover:text-slate-800 transition whitespace-nowrap';
+      });
+      if (btn) {
+        btn.className = 'btier-btn py-2 px-2 rounded-xl bg-white text-sky-900 shadow-2xs text-[11px] font-bold transition whitespace-nowrap';
+      }
+
+      const slider = document.getElementById('budget-slider');
+      const min = parseInt(slider.min, 10);
+      const max = parseInt(slider.max, 10);
+      const step = parseInt(slider.step, 10) || 1000;
+
+      let targetRatio = 0.08;
+      if (tier === 'standard') targetRatio = 0.32;
+      if (tier === 'comfort') targetRatio = 0.65;
+
+      const targetVal = Math.min(max, Math.max(min, Math.round((min + (max - min) * targetRatio) / step) * step));
+      slider.value = targetVal;
+      updateBudgetUI(targetVal);
+    }
+
+    function applyBudgetSliderRange(minVal, maxVal, noteText) {
+      const slider = document.getElementById('budget-slider');
+      const safeMax = Math.max(maxVal, Math.round((minVal * 3.0) / 5000) * 5000, minVal + 45000);
+      const step = minVal >= 30000 ? 5000 : (minVal >= 10000 ? 2000 : 1000);
+      slider.min = minVal;
+      slider.max = safeMax;
+      slider.step = step;
+
+      const defaultVal = Math.min(safeMax, Math.round((minVal + (safeMax - minVal) * 0.2) / step) * step);
+      slider.value = defaultVal;
+
+      const mid1 = Math.round((minVal + (safeMax - minVal) * 0.35) / 1000);
+      const mid2 = Math.round((minVal + (safeMax - minVal) * 0.7) / 1000);
+      document.getElementById('budget-ticks').innerHTML = `
+        <span>$${(minVal / 1000).toFixed(minVal % 1000 === 0 ? 0 : 1)}k 門檻</span>
+        <span>$${mid1}k 適中</span>
+        <span>$${mid2}k 質感</span>
+        <span>$${Math.round(safeMax / 1000)}k+ 充裕</span>
+      `;
+      const noteEl = document.getElementById('budget-floor-note');
+      if (noteEl) noteEl.innerText = noteText;
+      updateBudgetUI(defaultVal);
+    }
+
+    function updateBudgetUI(val) {
+      const num = parseInt(val, 10);
+      const min = parseInt(document.getElementById('budget-slider').min, 10);
+      const max = parseInt(document.getElementById('budget-slider').max, 10);
+
+      const label = num >= max ? `$${num.toLocaleString()}+` : `$${num.toLocaleString()}`;
+      document.getElementById('budget-display').innerText = label;
+
+      const baseFhFloor = Math.round((min * 0.62) / 500) * 500;
+      const baseBasicFloor = Math.round((min * 0.28) / 500) * 500;
+      const balancedFhCap = Math.round((baseFhFloor * 1.45) / 500) * 500;
+      const comfortFhCap = Math.round((baseFhFloor * 2.15) / 500) * 500;
+
+      const prio = roomConfig.spendingPriority || 'balanced';
+      let fhCost = baseFhFloor;
+      let basicCost = baseBasicFloor;
+      let desc = '均衡配置';
+      let fhSub = '一般經濟艙含住';
+      let showLockBadge = false;
+
+      if (prio === 'eat_play') {
+        fhCost = baseFhFloor;
+        const extra = Math.max(0, num - baseFhFloor - baseBasicFloor);
+        basicCost = Math.round((baseBasicFloor + extra * 0.22) / 500) * 500;
+        desc = '省住鎖定・多花在吃玩';
+        fhSub = '固定平價地板';
+        showLockBadge = true;
+      } else if (prio === 'comfort_stay') {
+        const extraTotal = Math.max(0, num - min);
+        fhCost = Math.min(comfortFhCap, Math.round((baseFhFloor + extraTotal * 0.72) / 500) * 500);
+        basicCost = Math.min(Math.round((baseBasicFloor * 1.6) / 500) * 500, Math.round((baseBasicFloor + extraTotal * 0.15) / 500) * 500);
+        desc = '優先升級機票與住宿';
+        fhSub = fhCost >= comfortFhCap ? '已達星級上限' : '傳統航空/質感房';
+        showLockBadge = fhCost >= comfortFhCap;
+      } else {
+        const extraTotal = Math.max(0, num - min);
+        fhCost = Math.min(balancedFhCap, Math.round((baseFhFloor + extraTotal * 0.35) / 500) * 500);
+        basicCost = Math.min(Math.round((baseBasicFloor * 1.8) / 500) * 500, Math.round((baseBasicFloor + extraTotal * 0.20) / 500) * 500);
+        desc = '均衡配置';
+        fhSub = fhCost >= balancedFhCap ? '已鎖定經濟艙上限' : '經濟艙含商旅';
+        showLockBadge = fhCost >= balancedFhCap;
+      }
+
+      if (fhCost + basicCost > num) {
+        fhCost = Math.min(fhCost, Math.round((num * 0.65) / 500) * 500);
+        basicCost = Math.max(0, num - fhCost);
+      }
+      const funCost = Math.max(0, num - fhCost - basicCost);
+
+      document.getElementById('budget-desc').innerText = desc;
+      const lockBadge = document.getElementById('fh-lock-badge');
+      if (lockBadge) {
+        lockBadge.classList.toggle('hidden', !showLockBadge);
+      }
+
+      const fhPct = num > 0 ? Math.round((fhCost / num) * 100) : 50;
+      const basicPct = num > 0 ? Math.round((basicCost / num) * 100) : 25;
+      const funPct = Math.max(0, 100 - fhPct - basicPct);
+
+      const barFh = document.getElementById('bar-fh');
+      const barBasic = document.getElementById('bar-basic');
+      const barFun = document.getElementById('bar-fun');
+      if (barFh) barFh.style.width = `${fhPct}%`;
+      if (barBasic) barBasic.style.width = `${basicPct}%`;
+      if (barFun) barFun.style.width = `${funPct}%`;
+
+      const fhEl = document.getElementById('bd-flight-hotel');
+      const fhSubEl = document.getElementById('bd-fh-sub');
+      const basicEl = document.getElementById('bd-basic');
+      const funEl = document.getElementById('bd-fun');
+      if (fhEl) fhEl.innerText = `$${fhCost.toLocaleString()}`;
+      if (fhSubEl) fhSubEl.innerText = fhSub;
+      if (basicEl) basicEl.innerText = `$${basicCost.toLocaleString()}`;
+      if (funEl) funEl.innerText = `$${funCost.toLocaleString()}`;
+    }
+
+    // ==================== 初始化與介面控制 ====================
+    function initCards() {
+      currentCardStates = {};
+      renderCardGroup('play-cards-grid', PLAY_CARDS);
+      renderCardGroup('food-cards-grid', FOOD_CARDS);
+
+      const chipsBox = document.getElementById('comfort-chips');
+      chipsBox.innerHTML = '';
+      selectedComfort.clear();
+      COMFORT_CHIPS.forEach(chip => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `chip-${chip.id}`;
+        btn.onclick = () => toggleComfortChip(chip.id);
+        btn.className = 'px-3.5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:border-sky-300 transition';
+        btn.innerText = chip.label;
+        chipsBox.appendChild(btn);
+      });
+      refreshIcons();
+    }
+
+    function renderCardGroup(containerId, cardsList) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = '';
+      cardsList.forEach(card => {
+        currentCardStates[card.id] = 0;
+        const accentCls = ACCENT_MAP[card.accent] || 'bg-sky-100 text-sky-700';
+        const spanCls = card.span || 'col-span-1';
+        const isWide = card.span === 'col-span-2';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `card-${card.id}`;
+        btn.dataset.accent = card.accent;
+        btn.dataset.span = spanCls;
+        btn.onclick = () => toggleCardState(card.id, cardsList);
+        btn.className = `card-transition ${spanCls} text-left p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:border-sky-300 flex ${isWide ? 'flex-row items-center gap-3.5 min-h-[76px]' : 'flex-col justify-between min-h-[92px]'} relative overflow-hidden shadow-2xs`;
+        btn.innerHTML = isWide
+          ? `
+            <div id="icon-wrap-${card.id}" class="w-11 h-11 rounded-2xl ${accentCls} flex items-center justify-center shrink-0 transition">
+              <i data-lucide="${card.icon}" class="w-5 h-5 stroke-[1.85]"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900 tracking-tight">${card.title}</span>
+                <span class="text-[10px] font-bold text-slate-400">· ${card.tag}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${card.sub}</div>
+            </div>
+            <span id="badge-${card.id}" class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full bg-stone-100 text-slate-400">隨和</span>
+          `
+          : `
+            <div class="w-14 h-14 rounded-full bg-stone-100/70 absolute -bottom-4 -right-4 pointer-events-none"></div>
+            <div class="flex items-center justify-between w-full relative z-10">
+              <div class="flex items-center gap-2">
+                <div id="icon-wrap-${card.id}" class="w-8 h-8 rounded-xl ${accentCls} flex items-center justify-center transition">
+                  <i data-lucide="${card.icon}" class="w-4 h-4 stroke-[1.85]"></i>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400">${card.tag}</span>
+              </div>
+              <span id="badge-${card.id}" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-slate-400">隨和</span>
+            </div>
+            <div class="mt-3 relative z-10">
+              <div class="text-xs font-bold text-slate-900 tracking-tight">${card.title}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${card.sub}</div>
+            </div>
+          `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function switchPrefTab(tabName) {
+      ['budget', 'play', 'food', 'comfort'].forEach(t => {
+        const panel = document.getElementById(`ppanel-${t}`);
+        const tabBtn = document.getElementById(`ptab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-sky-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition';
+        } else {
+          panel.classList.add('hidden');
+          tabBtn.className = 'pref-tab shrink-0 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition';
+        }
+      });
+      refreshIcons();
+    }
+
+    function toggleComfortChip(id) {
+      const btn = document.getElementById(`chip-${id}`);
+      if (selectedComfort.has(id)) {
+        selectedComfort.delete(id);
+        btn.className = 'px-3.5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:border-sky-300 transition';
+      } else {
+        selectedComfort.add(id);
+        btn.className = 'px-3.5 py-2 rounded-full border border-sky-700 bg-sky-700 text-white text-xs font-bold transition shadow-2xs';
+      }
+    }
+
+    function selectRadio(group, val, btn) {
+      if (group === 'pace') currentPace = val;
+      if (group === 'social') currentSocial = val;
+      document.querySelectorAll(`.${group}-btn`).forEach(b => {
+        b.className = `${group}-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition`;
+        const divs = b.querySelectorAll('div');
+        if (divs[0]) divs[0].className = 'text-xs font-bold text-slate-800';
+        if (divs[1]) divs[1].className = 'text-[10px] text-slate-400 mt-0.5';
+        const svg = b.querySelector('svg');
+        if (svg) svg.classList.remove('text-white');
+      });
+      btn.className = `${group}-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition`;
+      const activeDivs = btn.querySelectorAll('div');
+      if (activeDivs[0]) activeDivs[0].className = 'text-xs font-bold text-white';
+      if (activeDivs[1]) activeDivs[1].className = 'text-[10px] text-sky-100 mt-0.5';
+      const activeSvg = btn.querySelector('svg');
+      if (activeSvg) activeSvg.classList.add('text-white');
+    }
+
+    function toggleCardState(id, groupList) {
+      const curr = currentCardStates[id];
+      const groupLikes = groupList.filter(c => currentCardStates[c.id] === 1).length;
+      const groupAvoids = groupList.filter(c => currentCardStates[c.id] === 2).length;
+
+      let next = (curr + 1) % 3;
+      if (next === 1 && groupLikes >= 3) {
+        next = groupAvoids < 2 ? 2 : 0;
+        showToast('此區「超想」最多選 3 項');
+      }
+      if (next === 2 && groupAvoids >= 2) {
+        next = 0;
+        showToast('此區「避免」最多選 2 項');
+      }
+
+      currentCardStates[id] = next;
+      renderSingleCard(id, next);
+    }
+
+    function renderSingleCard(id, state) {
+      const btn = document.getElementById(`card-${id}`);
+      const badge = document.getElementById(`badge-${id}`);
+      const iconWrap = document.getElementById(`icon-wrap-${id}`);
+      const accentCls = ACCENT_MAP[btn.dataset.accent] || 'bg-sky-100 text-sky-700';
+      const spanCls = btn.dataset.span || 'col-span-1';
+      const isWide = spanCls === 'col-span-2';
+      const layoutCls = isWide ? 'flex-row items-center gap-3.5 min-h-[76px]' : 'flex-col justify-between min-h-[92px]';
+      const iconSizeCls = isWide ? 'w-11 h-11 rounded-2xl shrink-0' : 'w-8 h-8 rounded-xl';
+
+      if (state === 0) {
+        btn.className = `card-transition ${spanCls} text-left p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:border-sky-300 flex ${layoutCls} relative overflow-hidden shadow-2xs`;
+        iconWrap.className = `${iconSizeCls} ${accentCls} flex items-center justify-center transition`;
+        badge.className = 'shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-400';
+        badge.innerText = '隨和';
+      } else if (state === 1) {
+        btn.className = `card-transition ${spanCls} text-left p-3.5 rounded-2xl border-2 border-teal-600 bg-gradient-to-br from-teal-50/90 to-emerald-50/50 flex ${layoutCls} relative overflow-hidden shadow-sm -translate-y-0.5`;
+        iconWrap.className = `${iconSizeCls} bg-teal-600 text-white flex items-center justify-center transition`;
+        badge.className = 'shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-600 text-white';
+        badge.innerText = '超想';
+      } else if (state === 2) {
+        btn.className = `card-transition ${spanCls} text-left p-3.5 rounded-2xl border-2 border-rose-500 bg-gradient-to-br from-rose-50/90 to-orange-50/40 flex ${layoutCls} relative overflow-hidden shadow-sm`;
+        iconWrap.className = `${iconSizeCls} bg-rose-500 text-white flex items-center justify-center transition`;
+        badge.className = 'shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white';
+        badge.innerText = '避免';
+      }
+    }
+
+    // ==================== 智慧預算計算引擎 ====================
+    function estimateQuickFloor(dest, days, mode) {
+      const soloMult = mode === 'solo' ? 1.25 : 1.0;
+      const d = dest.toLowerCase();
+      if (/台灣|台北|台中|台南|高雄|花蓮|台東|宜蘭|墾丁|澎湖|金門/.test(d)) {
+        return Math.round((2500 + days * 2000 * soloMult) / 500) * 500;
+      }
+      if (/泰國|曼谷|清邁|越南|河內|峴港|胡志明|菲律賓|宿霧|長灘|馬來西亞|吉隆坡|印尼|峇里島|柬埔寨|寮國/.test(d)) {
+        return Math.round((7000 + days * 1600 * soloMult) / 500) * 500;
+      }
+      if (/日本|東京|大阪|京都|北海道|沖繩|福岡|名古屋|韓國|首爾|釜山|濟州|香港|澳門/.test(d)) {
+        return Math.round((9000 + days * 2500 * soloMult) / 500) * 500;
+      }
+      if (/歐|法國|巴黎|英國|倫敦|義大利|羅馬|瑞士|德國|西班牙|荷蘭|冰島|挪威|美國|紐約|洛杉磯|加拿大|澳洲|紐西蘭|馬爾地夫/.test(d)) {
+        return Math.round((42000 + days * 6500 * soloMult) / 1000) * 1000;
+      }
+      return Math.round((16000 + days * 3200 * soloMult) / 1000) * 1000;
+    }
+
+    function selectTripMode(mode, btn) {
+      roomConfig.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn py-2.5 px-3 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-2 hover:text-slate-800 transition';
+      });
+      btn.className = 'mode-btn py-2.5 px-3 rounded-xl bg-white text-sky-900 shadow-2xs text-xs font-bold flex items-center justify-center gap-2 transition';
+      previewBudgetEstimate();
+    }
+
+    function adjustDays(delta) {
+      const input = document.getElementById('days-input-num');
+      let val = parseInt(input.value, 10) || 5;
+      val = Math.min(30, Math.max(2, val + delta));
+      input.value = val;
+      roomConfig.days = val;
+      document.getElementById('nights-display').innerText = `${val - 1}夜`;
+      previewBudgetEstimate();
+    }
+
+    function setDaysDirectly(val) {
+      let num = parseInt(val, 10) || 5;
+      num = Math.min(30, Math.max(2, num));
+      document.getElementById('days-input-num').value = num;
+      roomConfig.days = num;
+      document.getElementById('nights-display').innerText = `${num - 1}夜`;
+      previewBudgetEstimate();
+    }
+
+    function previewBudgetEstimate() {
+      const dest = document.getElementById('dest-input').value.trim() || '日本東京';
+      const days = parseInt(document.getElementById('days-input-num').value, 10) || 5;
+      const floor = estimateQuickFloor(dest, days, roomConfig.mode);
+      const modeText = roomConfig.mode === 'solo' ? '1人獨旅單人房估價' : '多人平分房價估價';
+      document.getElementById('min-budget-preview').innerText = `預估起跳 $${floor.toLocaleString()}/人`;
+      document.getElementById('region-tier-label').innerText = `${modeText}（含機加酒、基本吃喝與玩樂預留）`;
+    }
+
+    // ==================== 步驟切換與建立房間 ====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2600);
+    }
+
+    function switchStep(step) {
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`step-${s}`).classList.add('hidden');
+        const nav = document.getElementById(`nav-${s}`);
+        nav.className = s === step
+          ? 'px-3 py-1 rounded-full bg-sky-800 text-white shadow-2xs transition'
+          : 'px-3 py-1 rounded-full text-slate-600 transition';
+      });
+      document.getElementById(`step-${step}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+
+    function selectFlight(btn, val) {
+      roomConfig.flight = val;
+      document.querySelectorAll('.flight-btn').forEach(b => {
+        b.className = 'flight-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-stone-50 transition';
+      });
+      btn.className = 'flight-btn py-2.5 px-2 rounded-xl border-2 border-sky-700 bg-sky-700 text-white text-xs font-bold transition';
+    }
+
+    async function createRoom() {
+      const btn = document.getElementById('create-room-btn');
+      roomConfig.dest = document.getElementById('dest-input').value.trim() || '日本東京';
+      roomConfig.days = parseInt(document.getElementById('days-input-num').value, 10) || 5;
+      roomConfig.month = document.getElementById('month-input').value;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin stroke-[2]"></i><span>正在聯網計算當地合理預算...</span>`;
+      refreshIcons();
+
+      const fallbackFloor = estimateQuickFloor(roomConfig.dest, roomConfig.days, roomConfig.mode);
+      let finalFloor = fallbackFloor;
+      let finalCeiling = Math.max(Math.round((fallbackFloor * 3.0) / 5000) * 5000, fallbackFloor + 45000);
+      let note = `已依「${roomConfig.dest} ${roomConfig.days}天」估算合理起跳門檻 $${finalFloor.toLocaleString()}/人（含來回機票、基本住宿與吃喝交通）`;
+
+      const isSolo = roomConfig.mode === 'solo';
+      const roomTypeHint = isSolo
+        ? '【單人獨旅模式】住宿以「青旅床位或平價單人房實付價」估算！'
+        : '【多人團體模式】住宿以「平價雙人房或青年旅館平分每人價格」估算。';
+
+      try {
+        const prompt = `你是專業的全球旅遊預算精算師（非常熟悉窮遊、一般自由行與冷門城市行情）。請使用 Google Search 查詢最新網路行情，估算從台灣出發前往「${roomConfig.dest}」旅遊「${roomConfig.days}天${roomConfig.days - 1}夜」（出發月份：${roomConfig.month}）的真實總花費（台幣 TWD）。
+        特別注意：即使是較冷門的城市，也請務必查出台灣出發（直飛或轉機）的實際機票行情與當地物價，不要亂猜！
+        【minBudgetTWD = 精省但能順利成行的最低門檻】請分項精算加總（不可灌水，也不要只綁死廉航字眼）：
+        1. 台灣出發經濟型來回機票（可包含廉航或早鳥傳統航空的實惠票價）
+        2. 平價乾淨住宿（${roomTypeHint}）
+        3. 當地基本平價吃喝與大眾運輸（不要算豪華大餐）
+        4. 基本必去門票預留
+        【maxBudgetTWD = 吃好住好＋傳統航空＋購物充裕的上限】請至少給到 minBudgetTWD 的 3 倍，讓預算充裕的人也能調整。
+        請嚴格只回傳純 JSON（無 markdown 標記）：
+        {
+          "minBudgetTWD": 數字（例如越南5天 14000、日本5天 20000、巴黎10天 72000）,
+          "maxBudgetTWD": 數字（例如 60000 或 210000）,
+          "reason": "一句話簡短說明明細，不要寫「廉航」兩字，改寫「經濟型機票約X千＋平價住宿約X千＋基本吃喝交通約X千」"
+        }`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          let raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          raw = raw.replace(/```json/g, '').replace(/```/g, '').trim();
+          const parsed = JSON.parse(raw);
+          if (parsed.minBudgetTWD && parsed.minBudgetTWD >= 2000) {
+            finalFloor = Math.round(parsed.minBudgetTWD / 500) * 500;
+            finalCeiling = parsed.maxBudgetTWD
+              ? Math.max(Math.round(parsed.maxBudgetTWD / 1000) * 1000, Math.round((finalFloor * 2.5) / 5000) * 5000)
+              : Math.round((finalFloor * 2.5) / 5000) * 5000;
+            note = `${parsed.reason}（已設為滑桿最低門檻）`;
+          }
+        }
+      } catch (e) {
+        console.warn('使用離線基礎估價:', e);
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<span>開始設定匿名偏好</span><i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>`;
+
+      roomConfig.minBudget = finalFloor;
+      roomConfig.maxBudget = finalCeiling;
+      roomConfig.budgetNote = note;
+
+      document.getElementById('room-title-display').innerText = `${roomConfig.dest}・${roomConfig.days}天${roomConfig.days - 1}夜`;
+      document.getElementById('room-sub-display').innerText = `${roomConfig.month} ｜ ${roomConfig.flight}`;
+      applyBudgetSliderRange(finalFloor, finalCeiling, note);
+
+      if (isSolo) {
+        document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="user" class="w-3 h-3 text-orange-300 stroke-[2]"></i><span>單人獨旅模式 · 單人房價與大眾運輸精算</span>';
+        document.getElementById('vote-count-box').classList.add('hidden');
+        document.getElementById('social-group-box').classList.add('hidden');
+        document.getElementById('group-admin-panel').classList.add('hidden');
+        document.getElementById('finish-collect-btn').classList.add('hidden');
+        const submitBtn = document.getElementById('submit-vote-btn');
+        submitBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4 stroke-[2]"></i><span>生成我的獨旅專屬攻略</span>';
+      } else {
+        document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="lock" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>100% 匿名模式 · 無個人紀錄</span>';
+        document.getElementById('vote-count-box').classList.remove('hidden');
+        document.getElementById('social-group-box').classList.remove('hidden');
+        document.getElementById('group-admin-panel').classList.remove('hidden');
+        document.getElementById('finish-collect-btn').classList.remove('hidden');
+        const submitBtn = document.getElementById('submit-vote-btn');
+        submitBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 stroke-[2]"></i><span>匿名送出我的偏好</span>';
+      }
+
+      anonymousVotes = [];
+      extraTweaks = [];
+      document.getElementById('vote-count').innerText = '0';
+      initCards();
+      switchPrefTab('budget');
+      switchStep(2);
+      refreshIcons();
+      showToast(isSolo ? '已切換為單人獨旅精算模式' : '已依目的地精算出合理預算門檻');
+    }
+
+    function submitAnonymousVote() {
+      const budget = parseInt(document.getElementById('budget-slider').value, 10);
+      const wish = document.getElementById('wish-input').value.trim();
+      const likes = Object.keys(currentCardStates).filter(k => currentCardStates[k] === 1);
+      const avoids = Object.keys(currentCardStates).filter(k => currentCardStates[k] === 2);
+      const comforts = Array.from(selectedComfort);
+
+      anonymousVotes.push({ budget, pace: currentPace, social: currentSocial, likes, avoids, comforts, wish });
+
+      if (roomConfig.mode === 'solo') {
+        generateMediatedPlans();
+        return;
+      }
+
+      document.getElementById('vote-count').innerText = anonymousVotes.length;
+      document.getElementById('wish-input').value = '';
+      initCards();
+      showToast('已匿名送出，系統未紀錄任何個人身分');
+    }
+
+    function simulateFriendsVotes() {
+      const min = roomConfig.minBudget;
+      const max = roomConfig.maxBudget;
+      const step = parseInt(document.getElementById('budget-slider').step, 10) || 2500;
+      const bLow = min;
+      const bMid = Math.round((min + (max - min) * 0.3) / step) * step;
+      const bHigh = Math.round((min + (max - min) * 0.55) / step) * step;
+
+      const mockVotes = [
+        { budget: bLow, pace: 'sleep_in', social: 'together', likes: ['local_food', 'nature', 'no_queue'], avoids: ['famous_food', 'feast'], comforts: ['not_rushed'], wish: '' },
+        { budget: bHigh, pace: 'normal', social: 'mall_split', likes: ['photo', 'shopping', 'cafe_dessert'], avoids: ['nature'], comforts: ['near_station', 'nice_hotel'], wish: '' },
+        { budget: bMid, pace: 'normal', social: 'free_explore', likes: ['landmark', 'nightlife', 'local_food'], avoids: ['famous_food'], comforts: ['less_walk'], wish: '' }
+      ];
+      anonymousVotes.push(...mockVotes);
+      document.getElementById('vote-count').innerText = anonymousVotes.length;
+      showToast(`已匿名加入 3 份旅伴意見（共 ${anonymousVotes.length} 份）`);
+    }
+
+    // ==================== 調解分析與即時聯網 AI 生成 ====================
+    async function generateMediatedPlans() {
+      if (anonymousVotes.length === 0) {
+        submitAnonymousVote();
+        if (roomConfig.mode === 'group') simulateFriendsVotes();
+      }
+
+      switchStep(3);
+      document.getElementById('loading-box').classList.remove('hidden');
+      document.getElementById('result-container').classList.add('hidden');
+      document.getElementById('loading-status').innerText = `正在為「${roomConfig.dest}」搜尋真實餐廳、住宿選項與出入境貨幣攻略...`;
+
+      const isSolo = roomConfig.mode === 'solo';
+      const total = anonymousVotes.length;
+      const avgBudget = Math.round(anonymousVotes.reduce((s, v) => s + v.budget, 0) / total / 1000) * 1000;
+      const minBudget = Math.min(...anonymousVotes.map(v => v.budget));
+
+      const allCards = [...PLAY_CARDS, ...FOOD_CARDS];
+      const likeCounts = {};
+      const avoidCounts = {};
+      const comfortCounts = {};
+      const wishes = [];
+      let sleepInVotes = 0;
+      let togetherVotes = 0;
+      let mallSplitVotes = 0;
+      let freeExploreVotes = 0;
+
+      anonymousVotes.forEach(v => {
+        if (v.pace === 'sleep_in') sleepInVotes++;
+        if (v.social === 'together') togetherVotes++;
+        if (v.social === 'mall_split') mallSplitVotes++;
+        if (v.social === 'free_explore') freeExploreVotes++;
+        v.likes.forEach(id => likeCounts[id] = (likeCounts[id] || 0) + 1);
+        v.avoids.forEach(id => avoidCounts[id] = (avoidCounts[id] || 0) + 1);
+        v.comforts.forEach(id => comfortCounts[id] = (comfortCounts[id] || 0) + 1);
+        if (v.wish) wishes.push(v.wish);
+      });
+
+      document.getElementById('report-badge-text').innerText = isSolo ? '獨旅專屬分析報告' : '匿名調解小報告';
+      document.getElementById('result-meta').innerText = isSolo ? '1人獨旅專屬規劃' : `共彙整 ${total} 份匿名意見`;
+
+      let summaryText = '';
+      if (isSolo) {
+        summaryText = `已為您規劃「1人獨旅」專屬路線，預算鎖定在 $${avgBudget.toLocaleString()} 左右（住宿已依單人獨立房／青旅單人床位實際價格精算）。`;
+        if (sleepInVotes > 0) summaryText += `行程採 10:00 後悠閒出發，不趕早班車。`;
+      } else {
+        summaryText = `本次團隊平均預算期待約 $${avgBudget.toLocaleString()}（系統已優先照顧預算 $${minBudget.toLocaleString()} 的夥伴）。`;
+        if (sleepInVotes > 0) summaryText += `有 ${sleepInVotes} 位希望「睡到自然醒」，已將出發時間順延至 10:00 後。`;
+        if ((avoidCounts['famous_food'] || 0) > 0) summaryText += `多名成員不想浪費時間排隊，已優先挑選「可訂位或免久候」的人氣口碑店。`;
+        if (togetherVotes > 0 && freeExploreVotes > 0) {
+          summaryText += `團體默契方面，有成員偏好「全程一起走」也有人希望「保有獨處空間」，已折衷採「同商圈/同百貨自由逛 1.5 小時」設計。`;
+        } else if (togetherVotes > 0) {
+          summaryText += `因有成員希望「全程一起走」，已安排不拆團的順路動線與同商圈自由逛街。`;
+        } else if (freeExploreVotes > 0) {
+          summaryText += `大家普遍接受「分頭行動／獨處」，已特別留出半天各自探索的彈性時段。`;
+        } else if (mallSplitVotes > 0) {
+          summaryText += `大家偏好「同商圈小分組」，已在逛街熱點安排同區自由活動並設好集合點。`;
+        }
+      }
+      document.getElementById('mediation-summary').innerText = summaryText;
+
+      const tagsBox = document.getElementById('mediation-tags');
+      tagsBox.innerHTML = '';
+      Object.entries(likeCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([id, count]) => {
+        const c = allCards.find(x => x.id === id);
+        if (c) tagsBox.innerHTML += `<span class="px-2.5 py-1 bg-teal-50 text-teal-800 border border-teal-200/80 rounded-full text-[11px] font-bold">首選：${c.title}${isSolo ? '' : ` (${count}票)`}</span>`;
+      });
+      Object.entries(avoidCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([id, count]) => {
+        const c = allCards.find(x => x.id === id);
+        if (c) tagsBox.innerHTML += `<span class="px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-200/80 rounded-full text-[11px] font-bold">避開：${c.title}${isSolo ? '' : ` (${count}票)`}</span>`;
+      });
+
+      const likeNames = Object.keys(likeCounts).map(id => `${allCards.find(c => c.id === id)?.title}`).join('、');
+      const avoidNames = Object.keys(avoidCounts).map(id => `${allCards.find(c => c.id === id)?.title}`).join('、');
+      const comfortNames = Object.keys(comfortCounts).map(id => `${COMFORT_CHIPS.find(c => c.id === id)?.label}`).join('、');
+
+      const socialRulePrompt = isSolo
+        ? '- 出遊人數：1人獨旅（住宿請推薦適合單人的青旅床位、單人商務房與設計旅店，並以一人實付每晚房價計算；交通以地鐵/巴士/步行為主，不要寫多人平分計程車）'
+        : `- 團體行動默契：全程一起走(${togetherVotes}票)、同商圈小分組(${mallSplitVotes}票)、接受分頭獨處(${freeExploreVotes}票)`;
+
+      const prompt = `你是一位資深的全球旅遊規劃師。請使用 Google Search 即時聯網查詢最新資訊，為從台灣出發前往「${roomConfig.dest}」的「${roomConfig.days}天${roomConfig.days - 1}夜」（${roomConfig.month}出發，航班：${roomConfig.flight}）設計 2 套具體可執行的旅遊方案。
+
+【需求條件】
+${socialRulePrompt}
+- 每人總預算上限：約台幣 $${avgBudget} 元（最低接受 $${minBudget} 元）
+- 作息步調：${sleepInVotes > 0 ? '偏晚出發（10:00後）' : '正常（09:30左右出發）'}
+- 喜歡體驗：${likeNames || '隨和'}
+- 避開事項：${avoidNames || '無'}
+- 舒適需求：${comfortNames || '無'}
+- 許願清單：${wishes.join('、') || '無'}
+- 補充微調需求：${extraTweaks.join('；') || '無'}
+
+【強制要求】
+1. 必須寫出真實存在的具體景點名稱、真實存在的具體餐廳店名與招牌菜、真實地鐵/公車路線名稱。
+2. 住宿推薦必須提供「3 間不同價位與風格的具體真實飯店」，並標註${isSolo ? '「單人每晚實付價」' : '「雙人房平分每人每晚價」'}。
+3. 必須提供台灣護照前往該地的「簽證入境規定」、「換匯建議」與「當地支付方式」。
+4. 每一天必須列出「spots（當天2~4個具體景點/餐廳的精準名稱陣列）」、「fixedCost（當天必付門票與交通預估台幣）」與「optionalCost（當天餐飲與自由消費預估台幣）」。
+
+請嚴格只輸出純 JSON 陣列（不要加 \`\`\`json 標記）：
+[
+  {
+    "tabName": "方案 A：經典平衡版",
+    "title": "方案 A：經典平衡順路版",
+    "budget": "預估 $${minBudget.toLocaleString()}~$${avgBudget.toLocaleString()}/人",
+    "desc": "一句話說明此方案如何平衡需求",
+    "hotels": [
+      { "name": "具體飯店名稱1", "tag": "高CP值樞紐", "price": "約 NT$X,XXX/晚（${isSolo ? '單人實付' : '每人均攤'}）", "reason": "推薦理由" },
+      { "name": "具體飯店名稱2", "tag": "質感設計風", "price": "約 NT$X,XXX/晚（${isSolo ? '單人實付' : '每人均攤'}）", "reason": "推薦理由" },
+      { "name": "具體飯店名稱3", "tag": "${isSolo ? '高評價膠囊/青旅' : '寬敞多人房'}", "price": "約 NT$X,XXX/晚（${isSolo ? '單人實付' : '每人均攤'}）", "reason": "推薦理由" }
+    ],
+    "visa": "台灣護照簽證與電子入境申報說明",
+    "exchange": "換匯建議",
+    "payment": "當地支付習慣",
+    "weather": "當地氣候與穿搭建議",
+    "transport": "當地交通卡與建議",
+    "tips": {
+      "culture": "該國專屬文化禁忌與小費習慣",
+      "power": "該國電壓、插座型態與上網/eSIM建議",
+      "apps": "該國當地必備導航與叫車 App",
+      "safety": "該國常見治安警示與防詐提醒",
+      "emergency": "該國報警/救護車號碼與急難救助提醒",
+      "water": "該國自來水可否生飲與廁所文化"
+    },
+    "days": [
+      {
+        "day": 1,
+        "theme": "當日主題",
+        "play": "具體景點與時間安排",
+        "eat": "具體餐廳店名與必點菜色",
+        "move": "具體交通路線與車程時間",
+        "spots": ["具體景點1", "具體餐廳2"],
+        "fixedCost": "必付交通與門票約 NT$XXX/人",
+        "optionalCost": "餐飲與自由購物約 NT$XXX/人"
+      }
+    ]
+  },
+  {
+    "tabName": "方案 B：深度慢活版",
+    "title": "方案 B：深度美食慢活版",
+    "budget": "預估 $${minBudget.toLocaleString()}~$${avgBudget.toLocaleString()}/人",
+    "desc": "另一種節奏與餐廳組合的方案說明",
+    "hotels": [
+      { "name": "具體飯店名稱1", "tag": "推薦首選", "price": "約 NT$X,XXX/晚", "reason": "推薦理由" }
+    ],
+    "visa": "同上",
+    "exchange": "同上",
+    "payment": "同上",
+    "weather": "同上",
+    "transport": "同上",
+    "days": []
+  }
+]`;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const candidate = data?.candidates?.[0];
+        let rawText = candidate?.content?.parts?.[0]?.text || '';
+        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+
+        const parsedPlans = JSON.parse(rawText);
+        if (!Array.isArray(parsedPlans) || parsedPlans.length === 0) throw new Error('JSON 格式不符');
+
+        generatedPlans = parsedPlans;
+
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks.filter(c => c.web?.uri && c.web?.title).map(c => ({ title: c.web.title, uri: c.web.uri }));
+        renderSources(sources);
+
+      } catch (err) {
+        console.error('聯網生成異常，啟用備援資料庫:', err);
+        showToast('即時聯網繁忙，已自動載入精選深度攻略');
+        generatedPlans = buildDetailedFallbackPlans(avgBudget, minBudget, wishes, isSolo);
+        document.getElementById('sources-box').classList.add('hidden');
+      }
+
+      document.getElementById('loading-box').classList.add('hidden');
+      document.getElementById('result-container').classList.remove('hidden');
+      selectPlan(0);
+    }
+
+    function applyTweakRequest() {
+      const input = document.getElementById('tweak-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請先輸入想微調的內容');
+        return;
+      }
+      extraTweaks.push(val);
+      input.value = '';
+      renderTweakTags();
+      showToast('已加入補充條件，正在為您重新微調行程...');
+      generateMediatedPlans();
+    }
+
+    function renderTweakTags() {
+      const box = document.getElementById('tweak-history-tags');
+      box.innerHTML = '';
+      extraTweaks.forEach((t, idx) => {
+        box.innerHTML += `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-orange-50 text-orange-800 border border-orange-200 rounded-full text-[11px] font-bold">
+            <span>補充：${t}</span>
+            <button type="button" onclick="removeTweak(${idx})" class="hover:text-rose-600 ml-0.5">×</button>
+          </span>
+        `;
+      });
+    }
+
+    function removeTweak(idx) {
+      extraTweaks.splice(idx, 1);
+      renderTweakTags();
+    }
+
+    function renderSources(sources) {
+      const box = document.getElementById('sources-box');
+      const list = document.getElementById('sources-list');
+      if (!sources || sources.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      const unique = Array.from(new Map(sources.map(s => [s.uri, s])).values()).slice(0, 5);
+      unique.forEach(s => {
+        list.innerHTML += `<a href="${s.uri}" target="_blank" rel="noopener noreferrer" onclick="handleSafeExternalLink(event, '${s.uri}')" class="px-2.5 py-1 bg-stone-50 hover:bg-sky-50 text-sky-700 border border-slate-200 rounded-full text-[10px] font-medium truncate max-w-[200px]">${s.title} ↗</a>`;
+      });
+    }
+
+    function buildDetailedFallbackPlans(avgBudget, minBudget, wishes, isSolo) {
+      const dest = roomConfig.dest;
+      const daysCount = roomConfig.days;
+      const wishNote = wishes.length ? `（已納入許願：${wishes.join('、')}）` : '';
+
+      const makeDays = (style) => {
+        const list = [];
+        for (let i = 1; i <= daysCount; i++) {
+          if (i === 1) {
+            list.push({
+              day: 1,
+              theme: `抵達 ${dest}・市區散步與道地夜食`,
+              play: `【下午 15:30】飯店寄放行李後散步周邊核心街區【晚上 19:30】地標夜景散步與超市採買${wishNote}`,
+              eat: `【晚餐】當地人氣老字號食堂（招牌定食免久候，可線上抽號碼牌）`,
+              move: `機場搭乘直達特快列車至市中心（約 45 分鐘，刷交通卡進站）`,
+              spots: [`${dest} 核心車站商圈`, `${dest} 人氣在地老字號食堂`],
+              fixedCost: `機場快線單程約 NT$450/人`,
+              optionalCost: `晚餐與超商零食約 NT$600~900/人`
+            });
+          } else if (i === daysCount) {
+            list.push({
+              day: i,
+              theme: `睡飽退房・最後伴手禮採買與返程`,
+              play: `【上午 10:30】悠閒退房寄放行李，前往車站共構百貨做最後免稅採買`,
+              eat: `【早午餐】飯店周邊人氣質感咖啡廳早午餐`,
+              move: `從車站直達機場（建議起飛前 2.5 小時抵達機場辦理退稅）`,
+              spots: [`${dest} 車站共構百貨`, `${dest} 人氣早午餐咖啡廳`],
+              fixedCost: `前往機場交通費約 NT$450/人`,
+              optionalCost: `早午餐與伴手禮約 NT$1,000~2,500/人`
+            });
+          } else {
+            list.push({
+              day: i,
+              theme: style === 'A' ? `經典必去地標 × 順路商圈美食` : `慢活文青街區 × 在地小吃巡禮`,
+              play: style === 'A'
+                ? `【上午 10:30】${dest} 必去代表性歷史地標【下午 14:30】順路前往熱門購物商圈自由逛街`
+                : `【上午 11:00】當地特色早市與職人選物街區漫步【下午 15:00】景觀咖啡廳午茶放空`,
+              eat: style === 'A'
+                ? `【午餐】商圈口碑特色拉麵或定食【晚餐】可提前訂位之在地居酒屋（熟食選擇豐富）`
+                : `【午餐】市場現做海鮮或在地小吃【晚餐】高 CP 值炭火燒肉或特色鍋物（建議提前預約）`,
+              move: isSolo
+                ? `地鐵單程約 15 分鐘直達各點，搭配區域步行散策，省錢又彈性`
+                : `地鐵 15 分鐘內直達各點；下午若提較多戰利品，可 4 人共乘計程車回飯店最輕鬆`,
+              spots: style === 'A' ? [`${dest} 經典代表地標`, `${dest} 熱門購物商圈`] : [`${dest} 在地特色市場`, `${dest} 景觀咖啡廳`],
+              fixedCost: `地鐵一日乘車與景點門票約 NT$500/人`,
+              optionalCost: `午晚餐與咖啡午茶約 NT$1,200~1,800/人`
+            });
+          }
+        }
+        return list;
+      };
+
+      const hotelsList = isSolo
+        ? [
+            { name: `${dest} 車站旁單人商務飯店`, tag: '交通最順單人房', price: '約 NT$2,400/晚（單人實付）', reason: '獨立衛浴單人房、離地鐵出口步行 2 分鐘，獨旅安全又省時間' },
+            { name: `${dest} 設計感質感精品旅店`, tag: '高顏值獨享房', price: '約 NT$3,600/晚（單人實付）', reason: '房間採光極佳、附免費交誼廳與咖啡吧，獨旅也能住得很享受' },
+            { name: `${dest} 高評價豪華膠囊/青旅`, tag: '預算最省首選', price: '約 NT$1,100/晚（單人床位）', reason: '男女分層、附設大浴場與獨立密碼置物櫃，省下預算吃大餐' }
+          ]
+        : [
+            { name: `${dest} 核心交通樞紐飯店`, tag: '交通最順首選', price: '約 NT$2,200/晚（每人均攤）', reason: '雙地鐵交會、機場直達，樓下就有藥妝店與超商，走路最少' },
+            { name: `${dest} 設計感精品旅店`, tag: '質感好拍推薦', price: '約 NT$3,100/晚（每人均攤）', reason: '房間寬敞可攤開 29 吋行李箱，大廳與景觀極具設計感' },
+            { name: `${dest} 連通家庭公寓式酒店`, tag: '多人同住最划算', price: '約 NT$1,800/晚（每人均攤）', reason: '附小廚房與客廳空間，晚上大家買宵夜回來聊天最方便' }
+          ];
+
+      return [
+        {
+          tabName: '方案 A：經典平衡版',
+          title: '方案 A：經典平衡順路版',
+          budget: `預估 $${minBudget.toLocaleString()} ~ $${avgBudget.toLocaleString()}/人`,
+          desc: '兼顧必去代表景點與逛街採買，路線順暢不走回頭路，每天 10 點後悠閒出發。',
+          hotels: hotelsList,
+          visa: '持台灣護照享免簽證入境待遇，建議出發前 72 小時上網填寫官方電子入境與海關申報（VJW / 電子入境卡）以加速通關。',
+          exchange: '建議出發前在台灣銀行線上結匯換取基本日用現金（約佔總花費 30%），大額消費與百貨藥妝直接刷高回饋信用卡匯率最划算。',
+          payment: '市區百貨、超商與連鎖餐廳皆支援信用卡、Apple Pay 及交通 IC 卡感應；僅部分百年老店、市場小吃或寺廟參拜需準備少量現金。',
+          weather: `${roomConfig.month} 氣候舒適但早晚溫差較大，建議洋蔥式穿搭（薄長袖＋防風外套）並搭配好走的運動鞋。`,
+          transport: `直接手機綁定交通 IC 卡（Suica / ICOCA / T-money 等）感應進出站最彈性，不需硬買限制路線的周遊券。`,
+          days: makeDays('A')
+        },
+        {
+          tabName: '方案 B：深度慢活版',
+          title: '方案 B：深度美食慢活版',
+          budget: `預估 $${minBudget.toLocaleString()} ~ $${avgBudget.toLocaleString()}/人`,
+          desc: '減少趕景點壓力，把時間留給在地小吃、景觀咖啡廳與微醺夜生活，避開排隊人潮。',
+          hotels: hotelsList,
+          visa: '持台灣護照享免簽證入境待遇，建議出發前上網填寫官方電子入境與海關申報以加速通關。',
+          exchange: '建議出發前在台灣銀行線上結匯換取基本日用現金，大額消費與百貨藥妝直接刷高回饋信用卡。',
+          payment: '市區百貨、超商與連鎖餐廳皆支援信用卡與行動支付；部分在地老店與市場小吃請準備少量現金。',
+          weather: `${roomConfig.month} 氣候舒適但早晚溫差較大，建議洋蔥式穿搭並搭配好走的運動鞋。`,
+          transport: `直接手機綁定交通 IC 卡感應進出站最彈性，搭配區域漫步享受城市氛圍。`,
+          days: makeDays('B')
+        }
+      ];
+    }
+
+    function toggleTipsDrawer() {
+      const content = document.getElementById('tips-drawer-content');
+      const chevron = document.getElementById('tips-chevron');
+      if (!content) return;
+      const isHidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden', !isHidden);
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      refreshIcons();
+    }
+
+    function getDynamicCountryTips(dest) {
+      const d = (dest || '').toLowerCase();
+      if (/日本|東京|大阪|京都|北海道|沖繩|福岡|名古屋/.test(d)) {
+        return {
+          culture: '日本無小費文化（給小費反而失禮）。切勿邊走邊吃、筷子不可插在飯上或對傳食物，搭電車請保持安靜勿講電話。',
+          power: '電壓 100V、雙平腳插座（與台灣相同，一般充電器免轉接頭）。建議提前準備日本 eSIM 或漫遊上網。',
+          apps: '導航用 Google Maps 即極準確；轉乘推薦「乘換案內」，叫車可裝 GO 或 Uber，查餐廳可用 Tabelog。',
+          safety: '整體治安極佳，但仍需留意新宿/澀谷等夜生活區域的拉客搭訕；切勿隨意跟陌生店員進入樓上酒吧。',
+          emergency: '報警 110、救護車/火警 119。日本醫療費用極高，出發前務必投保含高額海外醫療的旅平險。',
+          water: '自來水可直接生飲；公廁普及且免費乾淨，但多數車站與公園不設垃圾桶，建議隨身攜帶小垃圾袋。'
+        };
+      }
+      if (/韓國|首爾|釜山|濟州/.test(d)) {
+        return {
+          culture: '韓國無小費文化。與長輩共餐或喝酒需側身；室內多半需脫鞋，地鐵博愛座即使空著也不建議年輕人就坐。',
+          power: '電壓 220V、雙圓孔插座（C/F 型），務必攜帶歐規轉接頭並確認電器支援寬電壓。建議準備韓國 eSIM。',
+          apps: 'Google Maps 在韓國導航受限！必裝 Naver Map 或 KakaoMap 查路線，叫車用 Kakao T 或 Uber (UT)。',
+          safety: '市區治安良好，夜晚弘大、梨泰院人潮多需注意隨身財物與交通安全（韓國車速較快，過馬路多留意）。',
+          emergency: '報警 112、救護車/火警 119；觀光諮詢熱線 1330（支援中文）。建議投保海外醫療險與不便險。',
+          water: '多數餐廳提供免費冰水，自來水不建議直接生飲。部分地鐵站內廁所位於閘門外，可先查好再進出。'
+        };
+      }
+      if (/越南|河內|峴港|胡志明|泰國|曼谷|清邁|菲律賓|宿霧|馬來西亞|新加坡|峇里島/.test(d)) {
+        return {
+          culture: '泰國按摩/床頭可給 20~50 泰銖小費；越南/泰國/新加坡嚴禁攜帶電子煙（重罰）。進入寺廟需遮肩遮膝。',
+          power: '多數為 220V，插座型態混雜（雙平/雙圓/英規三腳），建議攜帶萬國轉接頭。建議購買當地 eSIM。',
+          apps: '叫車與外送必備 Grab（明碼標價不怕被喊價），搭配 Google Maps 即可，跨島船票可用 12Go 查詢。',
+          safety: '留意飛車搶劫（手機與包包背內側），搭計程車務必用 Grab 或確認跳錶，避開暗巷與路邊不明推銷。',
+          emergency: '可事先記下台灣駐當地辦事處急難救助專線。東南亞腸胃炎與登革熱風險較高，務必保醫療險並備腸胃藥與防蚊液。',
+          water: '自來水絕對不可生飲！刷牙漱口建議也用礦泉水，避免在衛生不明的路邊攤大量飲用生冰塊。'
+        };
+      }
+      if (/歐|法國|巴黎|英國|倫敦|義大利|羅馬|瑞士|德國|西班牙|荷蘭|冰島|挪威/.test(d)) {
+        return {
+          culture: '餐廳通常已含服務費，若服務極佳可酌留 5~10% 或湊整數小費。進入教堂需衣著得體（禁露肩、短褲）。',
+          power: '電壓 220V~240V（歐陸多為雙圓孔、英國為英規三腳），務必帶萬國轉接頭。建議提前買歐洲通用 eSIM。',
+          apps: 'Google Maps、Citymapper（市區轉乘極準）、Uber / Bolt 叫車，以及 Omio / Trainline 訂跨城火車票。',
+          safety: '極需防範地鐵扒手、火車站與觀光區簽名/綁幸運繩詐騙！背包務必前背，手機勿放桌上或靠窗邊。',
+          emergency: '歐盟統一緊急救援電話 112。歐洲就醫費用極高且藥局多採處方制，務必投保高額醫療險與不便險。',
+          water: '多數國家自來水可生飲（餐廳點水通常需付費）。車站與景點公廁多需投幣 0.5~1 歐元，請隨身備小零錢。'
+        };
+      }
+      if (/美國|紐約|洛杉磯|舊金山|加拿大/.test(d)) {
+        return {
+          culture: '強烈小費文化！餐廳內用通常需給 15%~20% 小費，飯店行李與房務每件/每日約 2~5 美元。',
+          power: '電壓 110V~120V、雙平腳插座（與台灣相容，免轉接頭）。建議提前購買美加通用 eSIM 或漫遊方案。',
+          apps: 'Google Maps、Uber / Lyft 叫車、Yelp 查餐廳真實評價、OpenTable 線上訂位餐廳。',
+          safety: '務必避開市中心治安較差的街區（尤其入夜後）；車內切勿留置任何包包或購物袋，以防破窗竊盜。',
+          emergency: '報警/救護車/火警統一 911。美國醫療費用極為驚人，出發前務必投保高額海外突發疾病醫療險。',
+          water: '自來水可直接生飲，多數公共場所與機場皆設免費飲水機與免費公廁。'
+        };
+      }
+      if (/台灣|台北|台中|台南|高雄|花蓮|台東|宜蘭|墾丁|澎湖|金門/.test(d)) {
+        return {
+          culture: '台灣無小費文化，部分餐廳會收 10% 服務費。捷運車廂內全面禁止飲食、嚼口香糖與喝水（違者重罰）。',
+          power: '電壓 110V、雙平腳插座，國內旅遊免帶轉接頭，建議備妥行動電源以利一整天導航與拍照。',
+          apps: 'Google Maps、台灣等公車、Taiwan Railway 台鐵 e 訂通、Uber / 55688 叫車、LINE Pay 付款。',
+          safety: '整體治安良好，但騎乘租賃機車務必遵守交通規則並配戴安全帽；山區與海邊旅遊請留意氣象局警報。',
+          emergency: '報警 110、救護車/火警 119；若進行登山或離島水上活動，建議提前加保旅遊平安險與海域保險。',
+          water: '自來水建議煮沸後飲用或購買瓶裝水，超商與捷運站/火車站多數免費公廁取得方便。'
+        };
+      }
+      return {
+        culture: `出發前往「${dest}」前請留意當地是否需要給小費、電子煙入境禁令，以及宗教場所服裝與拍照規範。`,
+        power: `請先確認「${dest}」電壓（110V 或 220V）與插座孔型，建議攜帶萬國轉接頭並提前購買當地 eSIM 網卡。`,
+        apps: `建議安裝 Google Maps、當地主流叫車 App（如 Uber / Grab / Bolt）以及離線翻譯工具備用。`,
+        safety: `人多處請將隨身包包背在胸前，避開夜晚偏僻街區，對路邊不明推銷與換匯搭訕保持警覺。`,
+        emergency: `請事先儲存「${dest}」報警/救護電話與台灣駐外館處急難救助專線，並投保含海外醫療的旅平險。`,
+        water: `請先確認「${dest}」自來水是否可生飲（不確定建議飲用瓶裝水），並隨身備少量小額零錢以應付付費公廁。`
+      };
+    }
+
+    function selectPlan(idx) {
+      activePlanIdx = idx;
+      selectedHotelIdx = 0;
+      const plan = generatedPlans[idx];
+      if (!plan) return;
+
+      [0, 1].forEach(i => {
+        const tab = document.getElementById(`plan-tab-${i}`);
+        if (generatedPlans[i]) tab.innerText = generatedPlans[i].tabName;
+        tab.className = i === idx
+          ? 'py-2.5 px-3 rounded-xl bg-white text-sky-900 font-bold text-xs shadow-2xs transition'
+          : 'py-2.5 px-3 rounded-xl text-slate-600 font-medium text-xs transition';
+      });
+
+      document.getElementById('plan-title').innerText = plan.title;
+      document.getElementById('plan-budget-badge').innerText = plan.budget;
+      document.getElementById('plan-desc').innerText = plan.desc;
+
+      document.getElementById('hotel-section-title').innerText = roomConfig.mode === 'solo'
+        ? '單人住宿推薦（單人實付價格）'
+        : '住宿建議（每人均攤價格）';
+
+      renderHotelOptions(plan);
+
+      document.getElementById('prep-visa').innerText = plan.visa || '持台灣護照享免簽證或落地簽便利，建議出發前確認最新電子入境卡規定。';
+      document.getElementById('prep-exchange').innerText = plan.exchange || '建議備妥約 30% 當地現金與 70% 高回饋海外信用卡。';
+      document.getElementById('prep-payment').innerText = plan.payment || '商圈與連鎖店支援刷卡及行動支付，傳統市場與小店建議準備現金。';
+      document.getElementById('prep-weather').innerText = plan.weather;
+      document.getElementById('prep-transport').innerText = plan.transport;
+
+      const dynamicTips = (plan.tips && plan.tips.culture) ? plan.tips : getDynamicCountryTips(roomConfig.dest);
+      const setTip = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTip('tip-culture', dynamicTips.culture);
+      setTip('tip-power', dynamicTips.power);
+      setTip('tip-apps', dynamicTips.apps);
+      setTip('tip-safety', dynamicTips.safety);
+      setTip('tip-emergency', dynamicTips.emergency);
+      setTip('tip-water', dynamicTips.water);
+
+      const list = document.getElementById('daily-itinerary-list');
+      list.innerHTML = '';
+      (plan.days || []).forEach((d, dayIdx) => {
+        list.innerHTML += `
+          <div onclick="openDayModal(${dayIdx})" class="card-transition cursor-pointer premium-card hover:border-sky-400 rounded-3xl p-4 space-y-3 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 bg-sky-800 text-white text-[11px] font-bold rounded-full">DAY ${d.day}</span>
+                <h4 class="text-sm font-bold text-slate-900">${d.theme}</h4>
+              </div>
+              <span class="text-[11px] font-bold text-orange-600 flex items-center gap-0.5 shrink-0">
+                <span>詳情與費用</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 stroke-[2]"></i>
+              </span>
+            </div>
+
+            <div class="relative pl-4 border-l-2 border-stone-200 space-y-2.5 text-xs leading-relaxed">
+              <div class="relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 ring-4 ring-white absolute -left-[21px] top-1"></span>
+                <span class="font-bold text-sky-900">景點體驗：</span>
+                <span class="text-slate-700">${d.play}</span>
+              </div>
+              <div class="relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 ring-4 ring-white absolute -left-[21px] top-1"></span>
+                <span class="font-bold text-orange-900">餐飲推薦：</span>
+                <span class="text-slate-700">${d.eat}</span>
+              </div>
+              <div class="relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-600 ring-4 ring-white absolute -left-[21px] top-1"></span>
+                <span class="font-bold text-teal-900">交通移動：</span>
+                <span class="text-slate-600">${d.move}</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>${d.fixedCost || '含交通與門票預估'}</span>
+              <span class="text-sky-700 font-bold">點開看網頁實景 →</span>
+            </div>
+          </div>
+        `;
+      });
+      refreshIcons();
+    }
+
+    function renderHotelOptions(plan) {
+      const box = document.getElementById('hotel-options-list');
+      box.innerHTML = '';
+      const hotels = plan.hotels || [{ name: plan.hotel || '市中心交通樞紐飯店', tag: '推薦住宿', price: '依房型浮動', reason: '交通便利' }];
+      hotels.forEach((h, idx) => {
+        const isSelected = idx === selectedHotelIdx;
+        const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${roomConfig.dest} ${h.name}`)}`;
+        box.innerHTML += `
+          <div onclick="selectHotel(${idx})" class="cursor-pointer p-3 rounded-2xl border transition ${isSelected ? 'border-sky-700 bg-white shadow-2xs' : 'border-slate-200/80 bg-white/60 hover:bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-slate-900">${h.name}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-sky-800 text-white' : 'bg-stone-100 text-slate-600'}">${h.tag}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1 leading-snug">${h.reason}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[11px] font-bold text-orange-600">${h.price}</div>
+                <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); handleSafeExternalLink(event, '${mapSearchUrl}')" class="inline-flex items-center gap-0.5 text-[10px] text-sky-700 hover:underline mt-1">
+                  <span>看飯店地圖</span>
+                  <i data-lucide="arrow-up-right" class="w-2.5 h-2.5 stroke-[2]"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      refreshIcons();
+    }
+
+    function selectHotel(idx) {
+      selectedHotelIdx = idx;
+      renderHotelOptions(generatedPlans[activePlanIdx]);
+      showToast('已更新首選住宿，複製時將自動帶入');
+    }
+
+    // ==================== 當日詳情抽屜與真實網頁直連 ====================
+    function openDayModal(dayIdx) {
+      const plan = generatedPlans[activePlanIdx];
+      const dayData = plan?.days?.[dayIdx];
+      if (!dayData) return;
+
+      document.getElementById('modal-day-badge').innerText = `DAY ${dayData.day}`;
+      document.getElementById('modal-day-title').innerText = dayData.theme;
+      document.getElementById('modal-fixed-cost').innerText = dayData.fixedCost || '當日地鐵與基本門票預估約 NT$400~800/人';
+      document.getElementById('modal-optional-cost').innerText = dayData.optionalCost || '餐飲、咖啡甜點與伴手禮預估約 NT$1,000~2,000/人';
+      document.getElementById('modal-play-detail').innerText = dayData.play;
+      document.getElementById('modal-eat-detail').innerText = dayData.eat;
+      document.getElementById('modal-move-detail').innerText = dayData.move;
+
+      const spots = (dayData.spots && dayData.spots.length > 0) ? dayData.spots : [roomConfig.dest];
+      const linksBox = document.getElementById('modal-spots-links');
+      linksBox.innerHTML = '';
+
+      spots.forEach(spotName => {
+        const cleanQuery = encodeURIComponent(`${roomConfig.dest} ${spotName}`);
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${cleanQuery}`;
+        const imagesUrl = `https://www.google.com/search?tbm=isch&q=${cleanQuery}`;
+        const reviewUrl = `https://www.google.com/search?q=${encodeURIComponent(`${roomConfig.dest} ${spotName} 評價 菜單 門票`)}`;
+
+        linksBox.innerHTML += `
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">${spotName}</span>
+              <span class="text-[10px] text-slate-400">外部網頁直連</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="handleSafeExternalLink(event, '${mapsUrl}')" class="py-2 px-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-slate-200 flex items-center justify-center gap-1 transition">
+                <i data-lucide="map-pin" class="w-3 h-3 stroke-[2]"></i>
+                <span>地圖實景</span>
+              </a>
+              <a href="${imagesUrl}" target="_blank" rel="noopener noreferrer" onclick="handleSafeExternalLink(event, '${imagesUrl}')" class="py-2 px-2 rounded-xl bg-white hover:bg-orange-50 text-orange-800 border border-slate-200 flex items-center justify-center gap-1 transition">
+                <i data-lucide="image" class="w-3 h-3 stroke-[2]"></i>
+                <span>真實照片</span>
+              </a>
+              <a href="${reviewUrl}" target="_blank" rel="noopener noreferrer" onclick="handleSafeExternalLink(event, '${reviewUrl}')" class="py-2 px-2 rounded-xl bg-white hover:bg-teal-50 text-teal-800 border border-slate-200 flex items-center justify-center gap-1 transition">
+                <i data-lucide="file-text" class="w-3 h-3 stroke-[2]"></i>
+                <span>食記門票</span>
+              </a>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('day-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function handleSafeExternalLink(e, url) {
+      if (window.self !== window.top) {
+        try {
+          navigator.clipboard.writeText(url);
+          showToast('已開啟網頁（若受預覽框限制，已自動複製網址）');
+        } catch (err) {}
+      }
+    }
+
+    function closeDayModal(e) {
+      if (!e || e.target.id === 'day-modal') {
+        document.getElementById('day-modal').classList.add('hidden');
+      }
+    }
+
+    function copyLineFormat() {
+      const plan = generatedPlans[activePlanIdx];
+      if (!plan) return;
+      const chosenHotel = (plan.hotels && plan.hotels[selectedHotelIdx])
+        ? `${plan.hotels[selectedHotelIdx].name}（${plan.hotels[selectedHotelIdx].price}）`
+        : (plan.hotel || '');
+
+      const modeTag = roomConfig.mode === 'solo' ? '1人獨旅專屬攻略' : '匿名調解行程草案';
+      let text = `【${roomConfig.dest} ${roomConfig.days}天${roomConfig.days - 1}夜】${modeTag}\n`;
+      text += `${plan.title}（${plan.budget}）\n`;
+      text += `首選住宿：${chosenHotel}\n`;
+      text += `簽證入境：${plan.visa || ''}\n`;
+      text += `換匯支付：${plan.exchange || ''} ${plan.payment || ''}\n`;
+      text += `氣候穿搭：${plan.weather}\n`;
+      text += `交通攻略：${plan.transport}\n`;
+      text += `━━━━━━━━━━━━━━\n`;
+      (plan.days || []).forEach(d => {
+        text += `\nDAY ${d.day}｜${d.theme}\n`;
+        text += `• 景點：${d.play}\n`;
+        text += `• 餐飲：${d.eat}\n`;
+        text += `• 交通：${d.move}\n`;
+        if (d.fixedCost) text += `• 預估固定開銷：${d.fixedCost}\n`;
+      });
+
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製完整攻略文字，可直接貼上分享');
+      } catch (err) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已複製完整攻略文字，可直接貼上分享');
+        });
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 預設初始化
+    initCards();
+    previewBudgetEstimate();
+    window.addEventListener('load', refreshIcons);
+  </script>
+
+  <!-- Firebase 即時跨手機多人投票模組 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAH2PI244qM6VlpDWgq9b0SeHxQ3sXwMg8",
+      authDomain: "tripwisemediator.firebaseapp.com",
+      projectId: "tripwisemediator",
+      storageBucket: "tripwisemediator.firebasestorage.app",
+      messagingSenderId: "967367842075",
+      appId: "1:967367842075:web:2a9a0890c1c1a1e71ddbbe",
+      measurementId: "G-3LFDVJ2JTE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let fbUser = null;
+    let currentRoomId = null;
+    let unsubscribeVotes = null;
+
+    // 1. 自動匿名登入
+    signInAnonymously(auth).catch(e => console.warn('匿名登入失敗:', e));
+    onAuthStateChanged(auth, (user) => {
+      fbUser = user;
+      const params = new URLSearchParams(window.location.search);
+      const joinCode = params.get('room');
+      if (joinCode && user) {
+        currentRoomId = joinCode.toUpperCase();
+        listenToRoomVotes(currentRoomId);
+        const shareBar = document.getElementById('share-room-bar');
+        if (shareBar) shareBar.classList.remove('hidden');
+        const codeEl = document.getElementById('room-code-display');
+        if (codeEl) codeEl.innerText = currentRoomId;
+        if (typeof switchStep === 'function') switchStep(2);
+      }
+    });
+
+    // 2. 監聽房間匿名投票（跨手機即時跳動）
+    function listenToRoomVotes(roomId) {
+      if (unsubscribeVotes) unsubscribeVotes();
+      const votesRef = collection(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${roomId}_votes`);
+      unsubscribeVotes = onSnapshot(votesRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push(d.data()));
+        if (list.length > 0) {
+          anonymousVotes = list;
+          const cnt = document.getElementById('vote-count');
+          if (cnt) cnt.innerText = list.length;
+        }
+      }, (err) => console.warn('同步監聽錯誤:', err));
+    }
+
+    // 3. 擴充建立房間：自動產生 6 碼房間代碼並開啟分享列
+    const origCreateRoom = window.createRoom;
+    window.createRoom = async function() {
+      await origCreateRoom();
+      if (roomConfig.mode === 'group') {
+        currentRoomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const shareBar = document.getElementById('share-room-bar');
+        if (shareBar) shareBar.classList.remove('hidden');
+        const codeEl = document.getElementById('room-code-display');
+        if (codeEl) codeEl.innerText = currentRoomId;
+        if (fbUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${currentRoomId}`), {
+              ...roomConfig,
+              createdAt: Date.now()
+            });
+            listenToRoomVotes(currentRoomId);
+          } catch (e) { console.warn('建立雲端房間失敗:', e); }
+        }
+      }
+    };
+
+    // 4. 擴充送出偏好：同步寫入雲端
+    const origSubmitVote = window.submitAnonymousVote;
+    window.submitAnonymousVote = async function() {
+      const budget = parseInt(document.getElementById('budget-slider').value, 10);
+      const wish = document.getElementById('wish-input').value.trim();
+      const likes = Object.keys(currentCardStates).filter(k => currentCardStates[k] === 1);
+      const avoids = Object.keys(currentCardStates).filter(k => currentCardStates[k] === 2);
+      const comforts = Array.from(selectedComfort);
+      const payload = { budget, pace: currentPace, social: currentSocial, likes, avoids, comforts, wish, ts: Date.now() };
+
+      if (roomConfig.mode === 'group' && currentRoomId && fbUser) {
+        try {
+          const votesRef = collection(db, 'artifacts', 'tripwise-mediator', 'public', 'data', `room_${currentRoomId}_votes`);
+          await addDoc(votesRef, payload);
+        } catch (e) { console.warn('雲端寫入失敗:', e); }
+      }
+      origSubmitVote();
+    };
+
+    // 5. 一鍵複製邀請連結
+    window.copyInviteLink = function() {
+      if (!currentRoomId) return;
+      const base = window.location.href.split('?')[0];
+      const url = `${base}?room=${currentRoomId}`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (typeof showToast === 'function') showToast(`已複製邀請連結（房間 ${currentRoomId}）！`);
+    };
+  </script>
+</body>
+</html>
