@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TripWise 旅遊調解員｜16:9 圖文互動型專題報告</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FCFBF8;
+      background-image: radial-gradient(circle at 85% 15%, rgba(254, 243, 199, 0.32) 0%, transparent 45%),
+                        radial-gradient(circle at 10% 90%, rgba(241, 245, 249, 0.5) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .report-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease;
+    }
+    .report-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.09);
+      border-color: #CBD5E1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .slide-fade { animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide-fade .report-card {
+      animation: cardPopIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .slide-fade .report-card:nth-child(2) { animation-delay: 0.07s; }
+    .slide-fade .report-card:nth-child(3) { animation-delay: 0.14s; }
+    .slide-fade .report-card:nth-child(4) { animation-delay: 0.21s; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px; width: 20px; border-radius: 50%;
+      background: #EA580C; border: 3px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.35);
+      cursor: pointer; margin-top: -7px;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 6px; cursor: pointer;
+      background: linear-gradient(90deg, #FDBA74 0%, #FB923C 50%, #0284C7 100%);
+      border-radius: 999px;
+    }
+    .phone-frame {
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.22), 0 0 0 7px #0F172A;
+      animation: floatGentle 4.5s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-700 to-indigo-800 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="compass" class="w-4 h-4 stroke-[2]"></i>
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="font-black text-sm tracking-tight text-slate-900 leading-none">TripWise 旅遊調解員</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5">第 9 組｜圖文互動專題簡報</p>
+        </div>
+      </div>
+
+      <!-- 10 章節膠囊列 -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start lg:justify-center" id="chapter-nav"></div>
+
+      <!-- 自動播放按鈕 + 頁碼 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="autoplay-btn" onclick="toggleAutoPlay()" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-orange-400 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs transition whitespace-nowrap">
+          <i id="autoplay-icon" data-lucide="play" class="w-3 h-3 text-orange-600"></i>
+          <span id="autoplay-text">自動播放</span>
+        </button>
+        <span id="header-progress-text" class="text-xs font-bold text-sky-800 bg-white border border-sky-200 px-3 py-1 rounded-full whitespace-nowrap shadow-2xs">1 / 10</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主舞台 -->
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12 py-4 relative overflow-hidden">
+    <div class="w-full max-w-7xl relative z-10 flex flex-col justify-between min-h-[70vh]">
+      <div id="slide-container" class="relative z-10 flex-1 flex flex-col justify-center slide-fade py-1"></div>
+
+      <!-- 細進度條 -->
+      <div class="relative z-10 pt-3 mt-3 border-t border-stone-200/80 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="font-bold tracking-wider text-orange-700/80">TRIPWISE · AI × TRAVEL MEDIATION</span>
+        <span class="hidden sm:inline">支援鍵盤 ← → 方向鍵翻頁 ｜ 可點右上角「自動播放」導覽</span>
+        <div class="w-36 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-sky-600 transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部翻頁 -->
+  <footer class="sticky bottom-0 z-30 bg-white/85 backdrop-blur-md border-t border-stone-200/70 px-4 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <button type="button" id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-stone-50 text-slate-700 text-xs font-bold flex items-center gap-1 transition disabled:opacity-40 whitespace-nowrap shadow-2xs">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <span>上一頁</span>
+      </button>
+      <div id="footer-chapter-title" class="text-xs font-bold text-slate-700 truncate">01｜專題封面</div>
+      <button type="button" id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-bold flex items-center gap-1 transition whitespace-nowrap shadow-sm">
+        <span>下一頁</span>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const CHAPTERS = [
+      { id: 1, short: '01 封面', title: '01｜專題封面' },
+      { id: 2, short: '02 流程對比', title: '02｜問題觀察：傳統規劃 vs TripWise' },
+      { id: 3, short: '03 目標族群', title: '03｜目標使用者：誰需要這個方案' },
+      { id: 4, short: '04 手機圖解', title: '04｜解決方案與核心優勢（POP）' },
+      { id: 5, short: '05 進化時間軸', title: '05｜AI 工具使用與迭代進化時間軸' },
+      { id: 6, short: '06 實機互動', title: '06｜原型展示：可操作功能框' },
+      { id: 7, short: '07 特色與可行性', title: '07｜為什麼更好用？特色與可行性' },
+      { id: 8, short: '08 風險反思', title: '08｜影響與風險反思（已解決 / 待觀察）' },
+      { id: 9, short: '09 預期效益', title: '09｜預期效益' },
+      { id: 10, short: '10 未來修正', title: '10｜學習反思與未來修正' }
+    ];
+
+    let currentSlide = 1;
+    let autoPlayTimer = null;
+    let demoPriority = 'balanced';
+    let demoBudget = 24000;
+    let demoCardStates = { landmark: 1, local_food: 1, famous_food: 2, nature: 0 };
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function toggleAutoPlay() {
+      const btnText = document.getElementById('autoplay-text');
+      const btnIcon = document.getElementById('autoplay-icon');
+      const btn = document.getElementById('autoplay-btn');
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btnText.innerText = '自動播放';
+        btnIcon.setAttribute('data-lucide', 'play');
+        btn.classList.remove('border-orange-500', 'bg-orange-50', 'text-orange-800');
+      } else {
+        autoPlayTimer = setInterval(() => {
+          goToSlide(currentSlide >= CHAPTERS.length ? 1 : currentSlide + 1);
+        }, 5500);
+        btnText.innerText = '暫停播放';
+        btnIcon.setAttribute('data-lucide', 'pause');
+        btn.classList.add('border-orange-500', 'bg-orange-50', 'text-orange-800');
+      }
+      refreshIcons();
+    }
+
+    function toggleDemoCard(id) {
+      const curr = demoCardStates[id] ?? 0;
+      const next = (curr + 1) % 3;
+      demoCardStates[id] = next;
+      const btn = document.getElementById(`demo-card-${id}`);
+      const badge = document.getElementById(`demo-badge-${id}`);
+      if (!btn || !badge) return;
+      if (next === 0) {
+        btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-left transition flex items-center justify-between gap-2 shadow-2xs';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-slate-400 shrink-0';
+        badge.innerText = '隨和';
+      } else if (next === 1) {
+        btn.className = 'p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between gap-2 shadow-sm';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white shrink-0';
+        badge.innerText = '超想';
+      } else {
+        btn.className = 'p-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-left transition flex items-center justify-between gap-2 shadow-sm';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white shrink-0';
+        badge.innerText = '避免';
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('chapter-nav');
+      nav.innerHTML = '';
+      CHAPTERS.forEach(ch => {
+        const isActive = ch.id === currentSlide;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => goToSlide(ch.id);
+        btn.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap ${
+          isActive ? 'bg-sky-800 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300'
+        }`;
+        btn.innerText = ch.short;
+        nav.appendChild(btn);
+      });
+    }
+
+    function goToSlide(num) {
+      currentSlide = Math.min(CHAPTERS.length, Math.max(1, num));
+      renderNav();
+      renderSlideContent();
+      updateFooterAndProgress();
+    }
+
+    function changeSlide(delta) { goToSlide(currentSlide + delta); }
+
+    function updateFooterAndProgress() {
+      const ch = CHAPTERS.find(c => c.id === currentSlide);
+      document.getElementById('header-progress-text').innerText = `${currentSlide} / ${CHAPTERS.length}`;
+      document.getElementById('footer-chapter-title').innerText = ch.title;
+      document.getElementById('progress-bar').style.width = `${(currentSlide / CHAPTERS.length) * 100}%`;
+      document.getElementById('prev-btn').disabled = currentSlide === 1;
+      const nextBtn = document.getElementById('next-btn');
+      if (currentSlide === CHAPTERS.length) {
+        nextBtn.innerHTML = `<span>回到封面</span><i data-lucide="rotate-ccw" class="w-4 h-4"></i>`;
+        nextBtn.onclick = () => goToSlide(1);
+      } else {
+        nextBtn.innerHTML = `<span>下一頁</span><i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+        nextBtn.onclick = () => changeSlide(1);
+      }
+      refreshIcons();
+    }
+
+    function updateMiniSim(priority, budgetVal) {
+      if (priority) demoPriority = priority;
+      if (budgetVal !== undefined) demoBudget = parseInt(budgetVal, 10);
+      const min = 14000, baseFhFloor = 8500, baseBasicFloor = 4000, balancedFhCap = 14500, comfortFhCap = 22000;
+      let fh = baseFhFloor, basic = baseBasicFloor, sub = '平價地板';
+      if (demoPriority === 'eat_play') {
+        fh = baseFhFloor;
+        const extra = Math.max(0, demoBudget - baseFhFloor - baseBasicFloor);
+        basic = Math.round((baseBasicFloor + extra * 0.22) / 500) * 500;
+        sub = '鎖定平價地板';
+      } else if (demoPriority === 'comfort_stay') {
+        const extraTotal = Math.max(0, demoBudget - min);
+        fh = Math.min(comfortFhCap, Math.round((baseFhFloor + extraTotal * 0.72) / 500) * 500);
+        basic = Math.min(7000, Math.round((baseBasicFloor + extraTotal * 0.15) / 500) * 500);
+        sub = fh >= comfortFhCap ? '星級上限' : '升級飛住';
+      } else {
+        const extraTotal = Math.max(0, demoBudget - min);
+        fh = Math.min(balancedFhCap, Math.round((baseFhFloor + extraTotal * 0.35) / 500) * 500);
+        basic = Math.min(7500, Math.round((baseBasicFloor + extraTotal * 0.20) / 500) * 500);
+        sub = fh >= balancedFhCap ? '經濟艙上限' : '商旅平衡';
+      }
+      const fun = Math.max(0, demoBudget - fh - basic);
+      const fhPct = Math.round((fh / demoBudget) * 100);
+      const basicPct = Math.round((basic / demoBudget) * 100);
+      const funPct = Math.max(0, 100 - fhPct - basicPct);
+      const bDisp = document.getElementById('sim-budget-val');
+      if (!bDisp) return;
+      bDisp.innerText = `$${demoBudget.toLocaleString()}`;
+      document.getElementById('sim-fh').innerText = `$${fh.toLocaleString()}`;
+      document.getElementById('sim-fh-sub').innerText = sub;
+      document.getElementById('sim-basic').innerText = `$${basic.toLocaleString()}`;
+      document.getElementById('sim-fun').innerText = `$${fun.toLocaleString()}`;
+      document.getElementById('sim-bar-fh').style.width = `${fhPct}%`;
+      document.getElementById('sim-bar-basic').style.width = `${basicPct}%`;
+      document.getElementById('sim-bar-fun').style.width = `${funPct}%`;
+      ['balanced', 'eat_play', 'comfort_stay'].forEach(k => {
+        const el = document.getElementById(`sim-btn-${k}`);
+        if (!el) return;
+        el.className = k === demoPriority
+          ? 'py-1.5 px-2 rounded-lg border-2 border-sky-700 bg-sky-50 text-sky-900 text-[11px] font-black transition shadow-2xs'
+          : 'py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-[11px] font-bold transition';
+      });
+    }
+
+    function renderSlideContent() {
+      const container = document.getElementById('slide-container');
+      container.classList.remove('slide-fade');
+      void container.offsetWidth;
+      container.classList.add('slide-fade');
+
+      if (currentSlide === 1) {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center h-full">
+            <div class="md:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold shadow-2xs">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>AI 智慧應用 × 生活問題解決專題</span>
+              </div>
+              <h2 class="text-4xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                TripWise<br/>
+                <span class="bg-gradient-to-r from-sky-700 to-indigo-700 bg-clip-text text-transparent">旅遊調解員</span>
+              </h2>
+              <p class="text-sm lg:text-base text-slate-600 font-medium leading-relaxed max-w-xl">
+                透過「<strong>匿名偏好收集</strong> × <strong>動態彈性預算精算</strong> × <strong>AI 聯網旅遊懶人包</strong>」，把數週的查攻略與拉鋸討論，濃縮成幾分鐘的高共識旅程。
+              </p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button type="button" onclick="goToSlide(2)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-700 to-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+                  <span>開始導覽簡報</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="goToSlide(6)" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-sky-400 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
+                  <i data-lucide="play-circle" class="w-4 h-4 text-orange-600"></i>
+                  <span>直接試玩互動框</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 report-card rounded-3xl p-6 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-sky-800 uppercase tracking-widest">第 9 組 · 專題成員</span>
+              </div>
+              <div class="grid grid-cols-1 gap-2 text-xs font-bold text-slate-800">
+                <div class="bg-stone-50 rounded-xl px-4 py-2.5 border border-stone-200/70 flex justify-between items-center"><span>劉芳秀</span><span class="text-slate-400 font-medium">311459003</span></div>
+                <div class="bg-stone-50 rounded-xl px-4 py-2.5 border border-stone-200/70 flex justify-between items-center"><span>張芸芸</span><span class="text-slate-400 font-medium">311449042</span></div>
+                <div class="bg-stone-50 rounded-xl px-4 py-2.5 border border-stone-200/70 flex justify-between items-center"><span>林品妍</span><span class="text-slate-400 font-medium">311449024</span></div>
+                <div class="bg-stone-50 rounded-xl px-4 py-2.5 border border-stone-200/70 flex justify-between items-center"><span>林立涵</span><span class="text-slate-400 font-medium">311551035</span></div>
+              </div>
+              <div class="pt-2 text-[11px] text-slate-500 flex justify-between border-t border-stone-200/60">
+                <span>智慧旅遊規劃平台</span>
+                <span>2026 / 12</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 2) {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-[11px] font-bold text-orange-600 uppercase tracking-widest">02 · BEFORE VS AFTER</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">流程對比圖：為什麼我們需要 TripWise？</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="report-card rounded-3xl p-5 bg-rose-50/35 border-rose-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black flex items-center gap-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i><span>傳統旅遊規劃</span></span>
+                  <span class="text-xs font-bold text-rose-600">耗時數週・容易吵架</span>
+                </div>
+                <div class="space-y-2 text-xs text-slate-700">
+                  <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-rose-100"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black flex items-center justify-center shrink-0">1</span><span>群組問要去哪？<strong>不知從哪開始排</strong>，已讀不回</span></div>
+                  <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-rose-100"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black flex items-center justify-center shrink-0">2</span><span>礙於面子<strong>不敢說預算上限</strong>與不想去的點</span></div>
+                  <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-rose-100"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black flex items-center justify-center shrink-0">3</span><span>開 20 個網頁分開查機票、簽證、小費、電壓、App</span></div>
+                  <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-rose-100"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black flex items-center justify-center shrink-0">4</span><span>行程估價失真（沒考慮<strong>不同玩法的預算彈性與獨旅單人房價</strong>）</span></div>
+                </div>
+              </div>
+
+              <div class="report-card rounded-3xl p-5 bg-teal-50/35 border-teal-200/80 space-y-3 flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-black flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>使用 TripWise</span></span>
+                    <span class="text-xs font-bold text-teal-700">3 步驟・幾分鐘搞定</span>
+                  </div>
+                  <div class="space-y-3 text-xs text-slate-800 pt-1">
+                    <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-teal-200/80 shadow-2xs">
+                      <div class="w-9 h-9 rounded-xl bg-sky-700 text-white font-black flex items-center justify-center shrink-0">01</div>
+                      <div><div class="font-black text-slate-900">建房自動估價</div><div class="text-slate-500 mt-0.5">輸入目的地與天數，聯網抓出合理門檻並支援彈性調整</div></div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-teal-200/80 shadow-2xs">
+                      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white font-black flex items-center justify-center shrink-0">02</div>
+                      <div><div class="font-black text-slate-900">100% 匿名填寫偏好</div><div class="text-slate-500 mt-0.5">不用怕尷尬！滑桿決定分配重心，卡片點擊「超想/避免」</div></div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-teal-200/80 shadow-2xs">
+                      <div class="w-9 h-9 rounded-xl bg-orange-500 text-white font-black flex items-center justify-center shrink-0">03</div>
+                      <div><div class="font-black text-slate-900">一鍵生成行前企劃書</div><div class="text-slate-500 mt-0.5">每日食衣住行、簽證換匯、當地旅遊注意事項＋真實地圖連結</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 3) {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-[11px] font-bold text-teal-700 uppercase tracking-widest">03 · TARGET USERS</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">目標使用者：誰最需要 TripWise 旅遊調解員？</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="report-card rounded-3xl p-5 space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center"><i data-lucide="users" class="w-6 h-6"></i></div>
+                <h3 class="text-sm font-black text-slate-900">好友與大學生團體</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">3～8 人出遊，大家預算、作息與興趣不同，需要匿名機制避免討論尷尬。</p>
+              </div>
+              <div class="report-card rounded-3xl p-5 space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="user" class="w-6 h-6"></i></div>
+                <h3 class="text-sm font-black text-slate-900">獨旅自由行玩家</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">快速產出路線，並以「單人實付房價」精算預算，免去多餘群組投票。</p>
+              </div>
+              <div class="report-card rounded-3xl p-5 space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="briefcase" class="w-6 h-6"></i></div>
+                <h3 class="text-sm font-black text-slate-900">辛苦的行程主揪</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">告別獨自查攻略、訂飯店與怕被抱怨的壓力，輕鬆產出高共識方案。</p>
+              </div>
+              <div class="report-card rounded-3xl p-5 space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="globe" class="w-6 h-6"></i></div>
+                <h3 class="text-sm font-black text-slate-900">冷門城市 / 跨世代</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">攻略稀少的冷門目的地，或體力、步調差異大的親友同行時最適合。</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 4) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-bold text-orange-600 uppercase tracking-widest">04 · SOLUTION & POP</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">一站式核心功能圖解（由重排到輕）</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="report-card rounded-2xl p-4 border-l-4 border-l-sky-700 space-y-1.5">
+                  <div class="text-xs font-black text-sky-900 flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-sky-700"></i><span>POP 01 · 動態彈性抓預算</span></div>
+                  <p class="text-xs text-slate-600 leading-relaxed">輸入任意城市即自動聯網抓出合理最低門檻，滑桿上限拉寬至 3 倍，不管想省錢或享受都彈性大。</p>
+                </div>
+                <div class="report-card rounded-2xl p-4 border-l-4 border-l-orange-500 space-y-1.5">
+                  <div class="text-xs font-black text-orange-900 flex items-center gap-1.5"><i data-lucide="scale" class="w-4 h-4 text-orange-600"></i><span>POP 02 · 鎖定機加酒分配重心</span></div>
+                  <p class="text-xs text-slate-600 leading-relaxed">選「省住重吃玩」機加酒直接鎖定平價地板，多拉的預算 100% 灌進吃喝玩樂與購物。</p>
+                </div>
+                <div class="report-card rounded-2xl p-4 border-l-4 border-l-teal-600 space-y-1.5">
+                  <div class="text-xs font-black text-teal-900 flex items-center gap-1.5"><i data-lucide="map" class="w-4 h-4 text-teal-700"></i><span>POP 03 · 每日食衣住行＋地圖直連</span></div>
+                  <p class="text-xs text-slate-600 leading-relaxed">排出每天吃什麼、玩什麼與怎麼移動，捨棄假圖直接連結 Google 地圖街景、真實照片與食記。</p>
+                </div>
+                <div class="report-card rounded-2xl p-4 border-l-4 border-l-indigo-600 space-y-1.5">
+                  <div class="text-xs font-black text-indigo-900 flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4 text-indigo-700"></i><span>POP 04 · 動態當地旅遊注意事項</span></div>
+                  <p class="text-xs text-slate-600 leading-relaxed">收合抽屜自動依目的地切換小費文化、電壓插座、必備 App、治安提醒與緊急電話。</p>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex justify-center">
+                <div class="phone-frame w-56 rounded-[1.75rem] bg-[#F8FAFC] overflow-hidden border border-slate-200">
+                  <div class="bg-gradient-to-r from-sky-800 to-indigo-800 text-white px-4 py-2.5 text-center">
+                    <div class="text-[9px] text-amber-300 font-bold tracking-wider">BOARDING PASS</div>
+                    <div class="text-xs font-black mt-0.5">日本東京・5天4夜</div>
+                  </div>
+                  <div class="p-3 space-y-2 text-[10px]">
+                    <div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between shadow-2xs">
+                      <span class="font-bold text-slate-800">3 選 1 住宿推薦</span>
+                      <span class="text-orange-600 font-black">$2,200/晚</span>
+                    </div>
+                    <div class="bg-orange-50/80 rounded-xl p-2 border border-orange-200/70">
+                      <div class="font-bold text-orange-900">簽證 · 換匯 · 支付</div>
+                      <div class="text-[9px] text-slate-600 mt-0.5">免簽｜30%現金 + 信用卡</div>
+                    </div>
+                    <div class="bg-indigo-50/80 rounded-xl p-2 border border-indigo-200/70">
+                      <div class="font-bold text-indigo-900">當地旅遊注意事項</div>
+                      <div class="text-[9px] text-slate-600 mt-0.5">小費 · 電壓 · App · 治安</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-2 border border-slate-200 shadow-2xs">
+                      <div class="flex justify-between font-bold text-sky-900"><span>DAY 1｜抵達與夜食</span><span class="text-sky-600">地圖 ↗</span></div>
+                      <div class="text-[9px] text-slate-500 mt-0.5">• 景點動線 • 餐飲 • 交通</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 5) {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-[11px] font-bold text-orange-600 uppercase tracking-widest">05 · AI EVOLUTION TIMELINE</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">迭代進化時間軸：從構想到定稿的真實過程</h2>
+            </div>
+
+            <div class="relative pt-4 pb-1">
+              <div class="hidden md:block absolute top-[38px] left-10 right-10 h-1 bg-gradient-to-r from-sky-500 via-orange-400 via-teal-500 to-indigo-500 rounded-full"></div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 relative z-10">
+                <div class="flex md:flex-col items-start md:items-center gap-3 md:gap-2 md:text-center">
+                  <div class="w-11 h-11 shrink-0 rounded-full bg-white border-2 border-sky-600 text-sky-700 font-black text-xs flex items-center justify-center shadow-sm">V1.0</div>
+                  <div>
+                    <h3 class="text-xs font-black text-sky-900">初版建房與匿名投票</h3>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">建立建房流程、獨旅／團體雙模式，並串接冷門城市聯網估價。</p>
+                  </div>
+                </div>
+                <div class="flex md:flex-col items-start md:items-center gap-3 md:gap-2 md:text-center">
+                  <div class="w-11 h-11 shrink-0 rounded-full bg-white border-2 border-orange-500 text-orange-600 font-black text-xs flex items-center justify-center shadow-sm">V1.5</div>
+                  <div>
+                    <h3 class="text-xs font-black text-orange-800">預算算法大改造</h3>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">抓出百分比暴增漏洞，改為鎖定機加酒地板與上限＋ 3 選 1 重心。</p>
+                  </div>
+                </div>
+                <div class="flex md:flex-col items-start md:items-center gap-3 md:gap-2 md:text-center">
+                  <div class="w-11 h-11 shrink-0 rounded-full bg-white border-2 border-teal-600 text-teal-700 font-black text-xs flex items-center justify-center shadow-sm">V2.0</div>
+                  <div>
+                    <h3 class="text-xs font-black text-teal-800">出國攻略與實景直連</h3>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">補齊簽證、換匯、支付與動態各國注意事項，直連真實地圖照片。</p>
+                  </div>
+                </div>
+                <div class="flex md:flex-col items-start md:items-center gap-3 md:gap-2 md:text-center">
+                  <div class="w-11 h-11 shrink-0 rounded-full bg-white border-2 border-indigo-600 text-indigo-700 font-black text-xs flex items-center justify-center shadow-sm">V2.5</div>
+                  <div>
+                    <h3 class="text-xs font-black text-indigo-900">減法設計與穩定定稿</h3>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">精簡重複按鈕、加上彩色比例條與收合抽屜，加入 8 秒超時備援。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="report-card rounded-2xl p-4 bg-orange-50/50 border-orange-200/80 flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm"><i data-lucide="user-check" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="text-xs font-black text-orange-950">我們（人類決策把關）</div>
+                  <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">定義痛點、發現預算暴增不合理、提出各國小費與電壓需求、反覆實測介面是否直覺好懂。</p>
+                </div>
+              </div>
+              <div class="report-card rounded-2xl p-4 bg-sky-50/50 border-sky-200/80 flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-700 text-white flex items-center justify-center shrink-0 shadow-sm"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="text-xs font-black text-sky-950">AI 工具（執行與協作）</div>
+                  <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">撰寫與除錯程式碼、串接聯網即時估價、整理各國動態資料庫、設計互動視覺排版。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 6) {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch h-full">
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-3">
+              <div>
+                <span class="text-[11px] font-bold text-orange-600 uppercase tracking-widest">06 · LIVE PROTOTYPE</span>
+                <h2 class="text-xl lg:text-2xl font-black text-slate-900 mt-0.5">原型展示：實機功能框（可直接操作）</h2>
+              </div>
+              <div class="report-card rounded-3xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-800 flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-sky-700"></i><span>鎖定機加酒滑桿（越南 5 天）</span></span>
+                  <span id="sim-budget-val" class="text-base font-black text-orange-600">$24,000</span>
+                </div>
+                <input type="range" min="14000" max="44000" step="2000" value="24000" oninput="updateMiniSim(null, this.value)" class="cursor-pointer" />
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" id="sim-btn-balanced" onclick="updateMiniSim('balanced')" class="py-1.5 rounded-lg border-2 border-sky-700 bg-sky-50 text-sky-900 text-[11px] font-black">均衡配置</button>
+                  <button type="button" id="sim-btn-eat_play" onclick="updateMiniSim('eat_play')" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[11px] font-bold">省住重吃玩</button>
+                  <button type="button" id="sim-btn-comfort_stay" onclick="updateMiniSim('comfort_stay')" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[11px] font-bold">重機加酒</button>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-stone-200">
+                  <div id="sim-bar-fh" class="bg-sky-600 transition-all duration-300" style="width: 48%"></div>
+                  <div id="sim-bar-basic" class="bg-teal-500 transition-all duration-300" style="width: 25%"></div>
+                  <div id="sim-bar-fun" class="bg-orange-400 transition-all duration-300" style="width: 27%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+                  <div class="bg-stone-50 rounded-xl p-2 border border-stone-200"><div class="text-slate-400">機加酒</div><div id="sim-fh" class="font-black text-slate-900 text-xs">$12,000</div><div id="sim-fh-sub" class="text-[9px] text-sky-700">商旅平衡</div></div>
+                  <div class="bg-stone-50 rounded-xl p-2 border border-stone-200"><div class="text-slate-400">吃喝交通</div><div id="sim-basic" class="font-black text-slate-900 text-xs">$6,000</div></div>
+                  <div class="bg-orange-50 rounded-xl p-2 border border-orange-200"><div class="text-orange-700">娛樂購物</div><div id="sim-fun" class="font-black text-orange-600 text-xs">$6,000</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-3">
+              <div class="report-card rounded-3xl p-5 space-y-3 flex-1 flex flex-col justify-center">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-800 flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-4 h-4 text-teal-700"></i><span>匿名三態偏好卡片（點擊切換）</span></span>
+                  <span class="text-[10px] text-slate-400 font-medium">1下超想 / 2下避免</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" id="demo-card-landmark" onclick="toggleDemoCard('landmark')" class="p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between gap-2 shadow-sm">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="landmark" class="w-3.5 h-3.5 text-sky-700"></i><span>經典地標</span></span>
+                    <span id="demo-badge-landmark" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white shrink-0">超想</span>
+                  </button>
+                  <button type="button" id="demo-card-local_food" onclick="toggleDemoCard('local_food')" class="p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between gap-2 shadow-sm">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="soup" class="w-3.5 h-3.5 text-orange-600"></i><span>在地小吃</span></span>
+                    <span id="demo-badge-local_food" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white shrink-0">超想</span>
+                  </button>
+                  <button type="button" id="demo-card-famous_food" onclick="toggleDemoCard('famous_food')" class="p-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-left transition flex items-center justify-between gap-2 shadow-sm">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="flame" class="w-3.5 h-3.5 text-rose-600"></i><span>排隊名店</span></span>
+                    <span id="demo-badge-famous_food" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white shrink-0">避免</span>
+                  </button>
+                  <button type="button" id="demo-card-nature" onclick="toggleDemoCard('nature')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-left transition flex items-center justify-between gap-2 shadow-2xs">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="trees" class="w-3.5 h-3.5 text-teal-600"></i><span>自然風景</span></span>
+                    <span id="demo-badge-nature" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-slate-400 shrink-0">隨和</span>
+                  </button>
+                </div>
+              </div>
+              <a href="tripwise-v2.html" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-700 to-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-md">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>另開全螢幕操作完整版 tripwise-v2.html</span>
+              </a>
+            </div>
+          </div>
+        `;
+        updateMiniSim(demoPriority, demoBudget);
+      } else if (currentSlide === 7) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-bold text-teal-700 uppercase tracking-widest">07 · VALUE & FEASIBILITY</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">為什麼我們更好用？特色與可行性</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="report-card rounded-3xl p-5 space-y-3 bg-sky-50/25 border-sky-200/80">
+                <div class="text-xs font-black text-sky-900 flex items-center gap-1.5"><i data-lucide="heart-handshake" class="w-4 h-4 text-sky-700"></i><span>比一般旅遊 App 更人性化的地方</span></div>
+                <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                  <div class="bg-white p-3 rounded-xl border border-sky-100"><strong>1. 解決「人情壓力」：</strong>Trip.com 等工具能查價排行程，但我們專注於「匿名意見收集」，保護預算最低的夥伴免於尷尬。</div>
+                  <div class="bg-white p-3 rounded-xl border border-sky-100"><strong>2. 鎖定機加酒合理範圍：</strong>彈性大，不管想極致省錢、舒適平衡或豪華享受，都能自由調配不失真。</div>
+                  <div class="bg-white p-3 rounded-xl border border-sky-100"><strong>3. 一站式當地旅遊注意事項：</strong>整合簽證、換匯、小費、電壓、必備 App 與真實地圖連結，不用自己開 20 個網頁。</div>
+                </div>
+              </div>
+
+              <div class="report-card rounded-3xl p-5 space-y-3 bg-teal-50/25 border-teal-200/80">
+                <div class="text-xs font-black text-teal-900 flex items-center gap-1.5"><i data-lucide="check-check" class="w-4 h-4 text-teal-700"></i><span>實際落地可行性（原型已可運作）</span></div>
+                <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                  <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>• 零伺服器成本即可上線：</strong>採純前端單一網頁架構，可直接放上 GitHub Pages 產生永久網址分享。</div>
+                  <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>• 雙軌資料來源保證穩定：</strong>連線時透過 Gemini + Google Search 抓最新行情；離線或逾時自動切換內建資料庫。</div>
+                  <div class="bg-white p-3 rounded-xl border border-teal-100"><strong>• 跨裝置響應式體驗：</strong>手機與電腦皆可順暢瀏覽，未來只需接上免費版 Firebase 即可支援跨手機同步投票。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 8) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-bold text-rose-600 uppercase tracking-widest">08 · RISKS & SOLUTIONS</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">影響與風險反思（區分已解決與待觀察問題）</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="report-card rounded-2xl p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-900 flex items-center gap-1.5"><i data-lucide="lock" class="w-4 h-4 text-teal-600"></i><span>小團反推隱私風險</span></span>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-black">已解決</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">3～4 人小團容易猜出誰填的 <span class="text-teal-700 font-black">→ 對策：</span>不公開單人明細，由 AI 隱性融入行程中。</p>
+              </div>
+              <div class="report-card rounded-2xl p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-900 flex items-center gap-1.5"><i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i><span>演算法多數暴力偏誤</span></span>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-black">已解決</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">純票數決會犧牲最低預算成員 <span class="text-teal-700 font-black">→ 對策：</span>強制優先保護最低預算門檻並提供雙方案。</p>
+              </div>
+              <div class="report-card rounded-2xl p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-900 flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 text-orange-600"></i><span>AI 幻覺與景點錯誤</span></span>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-black">已解決</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">擔心推薦不存在的假店家 <span class="text-teal-700 font-black">→ 對策：</span>直連 Google 地圖、真實照片與食記網頁供查證。</p>
+              </div>
+              <div class="report-card rounded-2xl p-4 space-y-1.5 bg-amber-50/30 border-amber-200/80">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-slate-900 flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-amber-600"></i><span>即時動態票價與公休</span></span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">尚未解決</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">旺季機票、匯率與店家臨時公休變動快，目前仍需點擊外部連結做最終人工確認。</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 9) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-bold text-indigo-700 uppercase tracking-widest">09 · EXPECTED IMPACT</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">預期效益</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="report-card rounded-3xl p-5 space-y-2"><div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center"><i data-lucide="smile" class="w-5 h-5"></i></div><h3 class="text-sm font-black">個人與團體</h3><p class="text-xs text-slate-600 leading-relaxed">把原本數週的查資料與拉鋸討論縮短至數分鐘，讓出遊更輕鬆安心。</p></div>
+              <div class="report-card rounded-3xl p-5 space-y-2"><div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div><h3 class="text-sm font-black">校園與社團</h3><p class="text-xs text-slate-600 leading-relaxed">特別適合畢業旅行、系遊、迎新出隊與社團移地訓練快速凝聚共識。</p></div>
+              <div class="report-card rounded-3xl p-5 space-y-2"><div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="heart" class="w-5 h-5"></i></div><h3 class="text-sm font-black">人際與文化</h3><p class="text-xs text-slate-600 leading-relaxed">推廣「尊重預算差異」與「保有個人獨處空間」的健康旅遊文化。</p></div>
+              <div class="report-card rounded-3xl p-5 space-y-2"><div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="trending-up" class="w-5 h-5"></i></div><h3 class="text-sm font-black">旅遊產業應用</h3><p class="text-xs text-slate-600 leading-relaxed">未來可串接訂房平台、交通票券與航班比價 API，打造完整商業模式。</p></div>
+            </div>
+          </div>
+        `;
+      } else if (currentSlide === 10) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-bold text-orange-600 uppercase tracking-widest">10 · REFLECTION & ROADMAP</span>
+              <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-0.5">學習反思與未來修正</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="report-card rounded-3xl p-6 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-4 h-4 text-orange-500"></i><span>這次實作學到了什麼</span></h3>
+                <p>• <strong>好用比功能堆砌更重要：</strong>移除讓人困惑的重複按鈕、把長文字收進抽屜，第一次使用的人才能一眼上手。</p>
+                <p>• <strong>人類定義商業邏輯：</strong>機加酒合理上下限、獨旅分流與介面取捨，都需要開發者親自把關校正 AI。</p>
+              </div>
+              <div class="report-card rounded-3xl p-6 bg-amber-50/40 border-orange-200/80 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                <h3 class="text-sm font-black text-orange-950 flex items-center gap-1.5"><i data-lucide="milestone" class="w-4 h-4 text-orange-600"></i><span>未來優化方向</span></h3>
+                <p>• <strong>未來將串接 Firebase 雲端資料庫：</strong>實現跨手機即時同步建房與匿名投票，讓所有旅伴隨時都能參與並即時彙整票數。</p>
+                <p>• <strong>即時資訊整合：</strong>未來若串接即時航班價格、匯率與店家臨時公休提醒，規劃將更精準。</p>
+                <p>• <strong>旅途延伸服務：</strong>整合地圖路線視覺化、一鍵匯出 PDF 與行後自動拆帳計算機。</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      refreshIcons();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    window.addEventListener('load', () => {
+      renderNav();
+      renderSlideContent();
+      updateFooterAndProgress();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
