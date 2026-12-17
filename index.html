@@ -1999,7 +1999,7 @@ ${socialRulePrompt}
     let currentRoomId = null;
     let unsubscribeVotes = null;
 
-    // 1. 自動匿名登入
+    // 1. 自動匿名登入 + 區分「主揪管理人」與「出遊夥伴」
     signInAnonymously(auth).catch(e => console.warn('匿名登入失敗:', e));
     onAuthStateChanged(auth, (user) => {
       fbUser = user;
@@ -2008,11 +2008,19 @@ ${socialRulePrompt}
       if (joinCode && user) {
         currentRoomId = joinCode.toUpperCase();
         listenToRoomVotes(currentRoomId);
+        // 切換為「出遊夥伴」專屬介面（隱藏演示控制台與結算按鈕，避免誤按）
         const shareBar = document.getElementById('share-room-bar');
         if (shareBar) shareBar.classList.remove('hidden');
         const codeEl = document.getElementById('room-code-display');
         if (codeEl) codeEl.innerText = currentRoomId;
+        const badge = document.getElementById('room-mode-badge');
+        if (badge) badge.innerHTML = '<i data-lucide="users" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>旅伴匿名投票模式 · 送出後由主揪統一結算</span>';
+        const adminPanel = document.getElementById('group-admin-panel');
+        if (adminPanel) adminPanel.classList.add('hidden');
+        const finishBtn = document.getElementById('finish-collect-btn');
+        if (finishBtn) finishBtn.classList.add('hidden');
         if (typeof switchStep === 'function') switchStep(2);
+        if (typeof refreshIcons === 'function') refreshIcons();
       }
     });
 
