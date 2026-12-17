@@ -361,30 +361,39 @@
             <h4 class="text-sm font-bold text-slate-900 mt-0.5">每天想幾點出門？</h4>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectRadio('pace', 'normal', this)" class="pace-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+            <button type="button" onclick="selectRadio('pace', 'normal', this)" class="pace-btn p-3.5 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-sm transition card-transition flex flex-col items-center gap-1.5">
+              <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                <i data-lucide="sun" class="w-4 h-4 text-white stroke-[2]"></i>
+              </div>
               <div class="text-xs font-bold text-white">正常出發</div>
-              <div class="text-[10px] text-sky-100 mt-0.5">09:30 左右出門</div>
+              <div class="text-[10px] text-sky-100">09:30 左右出門</div>
             </button>
-            <button type="button" onclick="selectRadio('pace', 'sleep_in', this)" class="pace-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+            <button type="button" onclick="selectRadio('pace', 'sleep_in', this)" class="pace-btn p-3.5 rounded-2xl border border-slate-200 bg-white text-center transition card-transition flex flex-col items-center gap-1.5 hover:border-sky-300">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
+                <i data-lucide="moon" class="w-4 h-4 text-amber-500 stroke-[2]"></i>
+              </div>
               <div class="text-xs font-bold text-slate-800">睡到自然醒</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">10:30 後悠閒出發</div>
+              <div class="text-[10px] text-slate-400">10:30 後悠閒出發</div>
             </button>
           </div>
 
           <div id="social-group-box" class="space-y-2.5 pt-3 border-t border-slate-100">
             <h4 class="text-sm font-bold text-slate-900">團體行動默契？</h4>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="selectRadio('social', 'together', this)" class="social-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-2xs transition">
+              <button type="button" onclick="selectRadio('social', 'together', this)" class="social-btn p-3 rounded-2xl border-2 border-sky-700 bg-sky-700 text-white text-center shadow-sm transition card-transition flex flex-col items-center gap-1">
+                <i data-lucide="users" class="w-4 h-4 text-white stroke-[2] mb-0.5"></i>
                 <div class="text-xs font-bold text-white">全程一起</div>
-                <div class="text-[10px] text-sky-100 mt-0.5">不拆團同行</div>
+                <div class="text-[10px] text-sky-100">不拆團同行</div>
               </button>
-              <button type="button" onclick="selectRadio('social', 'mall_split', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+              <button type="button" onclick="selectRadio('social', 'mall_split', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition card-transition flex flex-col items-center gap-1 hover:border-sky-300">
+                <i data-lucide="split" class="w-4 h-4 text-teal-600 stroke-[2] mb-0.5"></i>
                 <div class="text-xs font-bold text-slate-800">同區分組</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">商圈自由逛</div>
+                <div class="text-[10px] text-slate-400">商圈自由逛</div>
               </button>
-              <button type="button" onclick="selectRadio('social', 'free_explore', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition">
+              <button type="button" onclick="selectRadio('social', 'free_explore', this)" class="social-btn p-3 rounded-2xl border border-slate-200 bg-white text-center transition card-transition flex flex-col items-center gap-1 hover:border-sky-300">
+                <i data-lucide="compass" class="w-4 h-4 text-orange-500 stroke-[2] mb-0.5"></i>
                 <div class="text-xs font-bold text-slate-800">分頭獨處</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">留彈性時間</div>
+                <div class="text-[10px] text-slate-400">留彈性時間</div>
               </button>
             </div>
           </div>
@@ -445,19 +454,21 @@
               class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-stone-50/70 focus:bg-white text-xs outline-none focus:border-sky-600 transition" />
           </div>
         </div>
+      </div>
 
-        <div id="group-admin-panel" class="bg-orange-50/80 border border-orange-200/80 rounded-3xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-orange-900 flex items-center gap-1.5">
-              <i data-lucide="settings-2" class="w-3.5 h-3.5 text-orange-600 stroke-[2]"></i>
-              <span>演示控制台（模擬旅伴加入）</span>
-            </span>
+      <!-- 主揪專屬快速結算提示卡（僅主揪返回模式顯示） -->
+      <div id="admin-summary-banner" class="hidden premium-card rounded-3xl p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200 flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs font-black text-orange-950 flex items-center gap-1.5">
+            <i data-lucide="crown" class="w-4 h-4 text-amber-500 stroke-[2]"></i>
+            <span>主揪管理人結算面板</span>
           </div>
-          <button type="button" onclick="simulateFriendsVotes()" class="w-full py-2.5 px-3 rounded-xl bg-white border border-orange-200 text-orange-900 text-xs font-bold hover:bg-orange-50 transition flex items-center justify-center gap-1.5">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-orange-600 stroke-[2]"></i>
-            <span>+ 模擬加入 3 位不同性格旅伴的匿名意見</span>
-          </button>
+          <p class="text-[11px] text-orange-900/80">目前已即時彙整 <strong id="admin-vote-count">0</strong> 份匿名意見，可直接結算生成行程。</p>
         </div>
+        <button type="button" onclick="generateMediatedPlans()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-700 to-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>立即結算</span>
+        </button>
       </div>
 
       <!-- 底部懸浮行動條 -->
@@ -1237,7 +1248,6 @@
         document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="user" class="w-3 h-3 text-orange-300 stroke-[2]"></i><span>單人獨旅模式 · 單人房價與大眾運輸精算</span>';
         document.getElementById('vote-count-box').classList.add('hidden');
         if (socialGroupBox) socialGroupBox.classList.add('hidden');
-        document.getElementById('group-admin-panel').classList.add('hidden');
         document.getElementById('finish-collect-btn').classList.add('hidden');
         const submitBtn = document.getElementById('submit-vote-btn');
         submitBtn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4 stroke-[2]"></i><span>生成我的獨旅專屬攻略</span>';
@@ -1245,7 +1255,6 @@
         document.getElementById('room-mode-badge').innerHTML = '<i data-lucide="lock" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>100% 匿名模式 · 無個人紀錄</span>';
         document.getElementById('vote-count-box').classList.remove('hidden');
         if (socialGroupBox) socialGroupBox.classList.remove('hidden');
-        document.getElementById('group-admin-panel').classList.remove('hidden');
         document.getElementById('finish-collect-btn').classList.remove('hidden');
         const submitBtn = document.getElementById('submit-vote-btn');
         submitBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 stroke-[2]"></i><span>匿名送出我的偏好</span>';
@@ -1302,8 +1311,12 @@
     // ==================== 調解分析與即時聯網 AI 生成 ====================
     async function generateMediatedPlans() {
       if (anonymousVotes.length === 0) {
-        submitAnonymousVote();
-        if (roomConfig.mode === 'group') simulateFriendsVotes();
+        if (roomConfig.mode === 'solo') {
+          submitAnonymousVote();
+        } else {
+          showToast('目前尚無任何匿名意見，請先填寫或等待旅伴送出');
+          return;
+        }
       }
 
       switchStep(3);
@@ -1454,7 +1467,7 @@ ${socialRulePrompt}
 
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1984,20 +1997,20 @@ ${socialRulePrompt}
       if (codeEl) codeEl.innerText = currentRoomId;
 
       const badge = document.getElementById('room-mode-badge');
-      const adminPanel = document.getElementById('group-admin-panel');
       const finishBtn = document.getElementById('finish-collect-btn');
       const copyAdminBtn = document.getElementById('copy-admin-btn');
+      const adminBanner = document.getElementById('admin-summary-banner');
 
       if (asAdmin) {
         if (badge) badge.innerHTML = '<i data-lucide="crown" class="w-3 h-3 text-amber-300 stroke-[2]"></i><span>主揪管理人模式 · 可隨時結算生成行程</span>';
-        if (adminPanel) adminPanel.classList.remove('hidden');
         if (finishBtn) finishBtn.classList.remove('hidden');
         if (copyAdminBtn) copyAdminBtn.classList.remove('hidden');
+        if (adminBanner) adminBanner.classList.remove('hidden');
       } else {
         if (badge) badge.innerHTML = '<i data-lucide="users" class="w-3 h-3 text-teal-300 stroke-[2]"></i><span>旅伴匿名投票模式 · 送出後由主揪統一結算</span>';
-        if (adminPanel) adminPanel.classList.add('hidden');
         if (finishBtn) finishBtn.classList.add('hidden');
         if (copyAdminBtn) copyAdminBtn.classList.add('hidden');
+        if (adminBanner) adminBanner.classList.add('hidden');
       }
 
       if (typeof switchStep === 'function') switchStep(2);
@@ -2009,7 +2022,10 @@ ${socialRulePrompt}
     }
 
     // 2. 自動匿名登入並同步雲端房間設定與票數
-    signInAnonymously(auth).catch(e => console.warn('匿名登入失敗:', e));
+    signInAnonymously(auth).catch(e => {
+      console.warn('匿名登入失敗:', e);
+      if (typeof showToast === 'function') showToast('雲端連線失敗，請檢查 Firebase 匿名登入設定');
+    });
     onAuthStateChanged(auth, async (user) => {
       fbUser = user;
       if (initialRoomCode && user) {
@@ -2040,7 +2056,12 @@ ${socialRulePrompt}
         anonymousVotes = list;
         const cnt = document.getElementById('vote-count');
         if (cnt) cnt.innerText = list.length;
-      }, (err) => console.warn('同步監聽錯誤:', err));
+        const adminCnt = document.getElementById('admin-vote-count');
+        if (adminCnt) adminCnt.innerText = list.length;
+      }, (err) => {
+        console.warn('同步監聽錯誤:', err);
+        if (typeof showToast === 'function') showToast('讀取雲端票數失敗，請確認 Firestore 規則');
+      });
     }
 
     // 4. 擴充建立房間：自動產生 6 碼房間代碼並開啟分享列
