@@ -198,7 +198,7 @@
           <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>
         </button>
 
-        <!-- 新增：API Key 設定入口 -->
+        <!-- API Key 設定入口 -->
         <div class="flex items-center justify-between pt-1">
           <span id="api-key-status" class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
@@ -722,7 +722,7 @@
     提示訊息
   </div>
 
-  <!-- 新增：Gemini API Key 設定彈窗 -->
+  <!-- Gemini API Key 設定彈窗 -->
   <div id="api-key-modal" onclick="closeApiKeyModal(event)" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -739,7 +739,7 @@
       <p class="text-[11px] text-slate-500 leading-relaxed">
         金鑰只會儲存在您目前瀏覽器的 <code class="bg-stone-100 px-1 rounded">localStorage</code> 中，不會上傳至 GitHub 或伺服器。可至 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-700 font-bold underline">Google AI Studio</a> 免費申請。
       </p>
-      <input type="password" id="api-key-input" placeholder="貼上 AIzaSy... 開頭的金鑰"
+      <input type="text" id="api-key-input" placeholder="貼上 AIzaSy... 或 AQ.Ab8... 開頭的金鑰"
         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-stone-50 text-xs outline-none focus:border-sky-600 focus:bg-white transition" />
       <div class="flex gap-2">
         <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 transition">
@@ -789,41 +789,23 @@
       }
     }
 
-
     function saveApiKey() {
-      const inputEl = document.getElementById('gemini-api-key-input');
-      const val = (inputEl?.value || '').trim();
-      if (val) {
-        localStorage.setItem('tripwise_gemini_api_key', val);
-        showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
-      } else {
-        localStorage.removeItem('tripwise_gemini_api_key');
-        showToast('已清除 API Key');
-      }
-      updateApiKeyStatus();
-      const box = document.getElementById('api-key-box');
-      if (box) box.classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      const inputEl = document.getElementById('gemini-api-key-input') || document.querySelector('#api-key-box input');
+      const inputEl = document.getElementById('api-key-input');
       if (!inputEl) {
         showToast('找不到金鑰輸入框，請重新整理頁面後再試');
         return;
       }
       const val = (inputEl.value || '').trim();
       if (val) {
-        localStorage.setItem('tripwise_gemini_api_key', val);
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
         showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
       } else {
-        localStorage.removeItem('tripwise_gemini_api_key');
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
         showToast('已清除 API Key');
       }
-      updateApiKeyStatus();
-      const box = document.getElementById('api-key-box');
-      if (box) box.classList.add('hidden');
+      updateApiKeyStatusUI();
+      closeApiKeyModal();
     }
-
 
     function clearApiKey() {
       localStorage.removeItem(GEMINI_KEY_STORAGE);
@@ -897,45 +879,6 @@
     let activePlanIdx = 0;
     let selectedHotelIdx = 0;
 
-    // 取得本機儲存的 Gemini API Key（避免寫死在 GitHub 公開程式碼中）
-    function getGeminiApiKey() {
-      return (localStorage.getItem('tripwise_gemini_api_key') || '').trim();
-    }
-
-    function updateApiKeyStatus() {
-      const statusEl = document.getElementById('api-key-status');
-      const inputEl = document.getElementById('gemini-api-key-input');
-      const key = getGeminiApiKey();
-      if (inputEl && key) inputEl.value = key;
-      if (statusEl) {
-        if (key) {
-          statusEl.innerHTML = '<span class="text-teal-700 font-bold">● 已連結 AI 金鑰（啟用聯網規劃）</span>';
-        } else {
-          statusEl.innerHTML = '<span class="text-amber-600">● 尚未設定 AI 金鑰（僅用離線範本）</span>';
-        }
-      }
-    }
-
-    function toggleApiKeyBox() {
-      const box = document.getElementById('api-key-box');
-      if (box) box.classList.toggle('hidden');
-    }
-
-    function saveApiKey() {
-      const inputEl = document.getElementById('gemini-api-key-input');
-      const val = (inputEl?.value || '').trim();
-      if (val) {
-        localStorage.setItem('tripwise_gemini_api_key', val);
-        showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
-      } else {
-        localStorage.removeItem('tripwise_gemini_api_key');
-        showToast('已清除 API Key');
-      }
-      updateApiKeyStatus();
-      const box = document.getElementById('api-key-box');
-      if (box) box.classList.add('hidden');
-    }
-
     function refreshIcons() {
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
         lucide.createIcons();
@@ -977,29 +920,6 @@
       });
       const slider = document.getElementById('budget-slider');
       if (slider) updateBudgetUI(slider.value);
-    }
-
-    function selectBudgetTier(tier, btn) {
-      roomConfig.budgetTier = tier;
-      document.querySelectorAll('.btier-btn').forEach(b => {
-        b.className = 'btier-btn py-2 px-2 rounded-xl text-slate-500 text-[11px] font-bold hover:text-slate-800 transition whitespace-nowrap';
-      });
-      if (btn) {
-        btn.className = 'btier-btn py-2 px-2 rounded-xl bg-white text-sky-900 shadow-2xs text-[11px] font-bold transition whitespace-nowrap';
-      }
-
-      const slider = document.getElementById('budget-slider');
-      const min = parseInt(slider.min, 10);
-      const max = parseInt(slider.max, 10);
-      const step = parseInt(slider.step, 10) || 1000;
-
-      let targetRatio = 0.08;
-      if (tier === 'standard') targetRatio = 0.32;
-      if (tier === 'comfort') targetRatio = 0.65;
-
-      const targetVal = Math.min(max, Math.max(min, Math.round((min + (max - min) * targetRatio) / step) * step));
-      slider.value = targetVal;
-      updateBudgetUI(targetVal);
     }
 
     function applyBudgetSliderRange(minVal, maxVal, noteText) {
@@ -1370,13 +1290,15 @@
         : '【多人團體模式】住宿以「平價雙人房或青年旅館平分每人價格」估算。';
 
       try {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) throw new Error('MISSING_API_KEY');
         const prompt = `你是專業的全球旅遊預算精算師（非常熟悉窮遊、一般自由行與冷門城市行情）。請使用 Google Search 查詢最新網路行情，估算從台灣出發前往「${roomConfig.dest}」旅遊「${roomConfig.days}天${roomConfig.days - 1}夜」（出發月份：${roomConfig.month}）的真實總花費（台幣 TWD）。
         特別注意：即使是較冷門的城市，也請務必查出台灣出發（直飛或轉機）的實際機票行情與當地物價，不要亂猜！
         【minBudgetTWD = 精省但能順利成行的最低門檻】請分項精算加總（不可灌水，也不要只綁死廉航字眼）：
-        1. 台灣出發經濟型來回機票（可包含廉航或早鳥傳統航空的實惠票價）
-        2. 平價乾淨住宿（${roomTypeHint}）
-        3. 當地基本平價吃喝與大眾運輸（不要算豪華大餐）
-        4. 基本必去門票預留
+1. 台灣出發經濟型來回機票（可包含廉航或早鳥傳統航空的實惠票價）
+2. 平價乾淨住宿（${roomTypeHint}）
+3. 當地基本平價吃喝與大眾運輸（不要算豪華大餐）
+4. 基本必去門票預留
         【maxBudgetTWD = 吃好住好＋傳統航空＋購物充裕的上限】請至少給到 minBudgetTWD 的 3 倍，讓預算充裕的人也能調整。
         請嚴格只回傳純 JSON（無 markdown 標記）：
         {
@@ -1385,7 +1307,7 @@
           "reason": "一句話簡短說明明細，不要寫「廉航」兩字，改寫「經濟型機票約X千＋平價住宿約X千＋基本吃喝交通約X千」"
         }`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(getGeminiApiKey())}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1398,7 +1320,8 @@
           const data = await res.json();
           let raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           raw = raw.replace(/```json/g, '').replace(/```/g, '').trim();
-          const parsed = JSON.parse(raw);
+          const jsonMatch = raw.match(/\{[\s\S]*\}/);
+          const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
           if (parsed.minBudgetTWD && parsed.minBudgetTWD >= 2000) {
             finalFloor = Math.round(parsed.minBudgetTWD / 500) * 500;
             finalCeiling = parsed.maxBudgetTWD
@@ -1646,7 +1569,6 @@ ${socialRulePrompt}
         if (!apiKey) {
           throw new Error('MISSING_API_KEY');
         }
-        // 修正 1：將逾時從 8000ms (8秒) 拉長至 30000ms (30秒)，避免聯網搜尋還沒完成就被強制中斷
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1666,7 +1588,6 @@ ${socialRulePrompt}
         let rawText = candidate?.content?.parts?.[0]?.text || '';
         rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
 
-        // 修正 2：強化 JSON 擷取容錯，只抓取第一個 '[' 到最後一個 ']' 之間的內容，避免 AI 多加開場白導致解析失敗
         const jsonMatch = rawText.match(/\[[\s\S]*\]/);
         const cleanJsonText = jsonMatch ? jsonMatch[0] : rawText;
 
@@ -2092,7 +2013,6 @@ ${socialRulePrompt}
 
     function handleSafeExternalLink(e, url) {
       if (window.self !== window.top) {
-        // 在內嵌預覽環境中仍嘗試新開分頁；若被阻擋則複製網址提醒
         const opened = window.open(url, '_blank', 'noopener,noreferrer');
         if (!opened) {
           e.preventDefault();
