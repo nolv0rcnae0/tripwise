@@ -789,7 +789,7 @@
       }
     }
 
-<<<<<<< SEARCH
+
     function saveApiKey() {
       const inputEl = document.getElementById('gemini-api-key-input');
       const val = (inputEl?.value || '').trim();
@@ -804,7 +804,7 @@
       const box = document.getElementById('api-key-box');
       if (box) box.classList.add('hidden');
     }
-=======
+
     function saveApiKey() {
       const inputEl = document.getElementById('gemini-api-key-input') || document.querySelector('#api-key-box input');
       if (!inputEl) {
@@ -823,7 +823,7 @@
       const box = document.getElementById('api-key-box');
       if (box) box.classList.add('hidden');
     }
->>>>>>> REPLACE
+
 
     function clearApiKey() {
       localStorage.removeItem(GEMINI_KEY_STORAGE);
