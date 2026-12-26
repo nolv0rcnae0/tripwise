@@ -1481,8 +1481,9 @@ ${socialRulePrompt}
 ]`;
 
       try {
+        // 修正 1：將逾時從 8000ms (8秒) 拉長至 30000ms (30秒)，避免聯網搜尋還沒完成就被強制中斷
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1500,7 +1501,11 @@ ${socialRulePrompt}
         let rawText = candidate?.content?.parts?.[0]?.text || '';
         rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
 
-        const parsedPlans = JSON.parse(rawText);
+        // 修正 2：強化 JSON 擷取容錯，只抓取第一個 '[' 到最後一個 ']' 之間的內容，避免 AI 多加開場白導致解析失敗
+        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+        const cleanJsonText = jsonMatch ? jsonMatch[0] : rawText;
+
+        const parsedPlans = JSON.parse(cleanJsonText);
         if (!Array.isArray(parsedPlans) || parsedPlans.length === 0) throw new Error('JSON 格式不符');
 
         generatedPlans = parsedPlans;
