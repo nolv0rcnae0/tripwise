@@ -789,18 +789,41 @@
       }
     }
 
+<<<<<<< SEARCH
     function saveApiKey() {
-      const input = document.getElementById('api-key-input');
-      const val = (input?.value || '').trim();
-      if (!val) {
-        showToast('請輸入有效的 Gemini API Key');
+      const inputEl = document.getElementById('gemini-api-key-input');
+      const val = (inputEl?.value || '').trim();
+      if (val) {
+        localStorage.setItem('tripwise_gemini_api_key', val);
+        showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
+      } else {
+        localStorage.removeItem('tripwise_gemini_api_key');
+        showToast('已清除 API Key');
+      }
+      updateApiKeyStatus();
+      const box = document.getElementById('api-key-box');
+      if (box) box.classList.add('hidden');
+    }
+=======
+    function saveApiKey() {
+      const inputEl = document.getElementById('gemini-api-key-input') || document.querySelector('#api-key-box input');
+      if (!inputEl) {
+        showToast('找不到金鑰輸入框，請重新整理頁面後再試');
         return;
       }
-      localStorage.setItem(GEMINI_KEY_STORAGE, val);
-      updateApiKeyStatusUI();
-      closeApiKeyModal();
-      showToast('已儲存 API Key！現在可啟用真實 AI 聯網規劃');
+      const val = (inputEl.value || '').trim();
+      if (val) {
+        localStorage.setItem('tripwise_gemini_api_key', val);
+        showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
+      } else {
+        localStorage.removeItem('tripwise_gemini_api_key');
+        showToast('已清除 API Key');
+      }
+      updateApiKeyStatus();
+      const box = document.getElementById('api-key-box');
+      if (box) box.classList.add('hidden');
     }
+>>>>>>> REPLACE
 
     function clearApiKey() {
       localStorage.removeItem(GEMINI_KEY_STORAGE);
