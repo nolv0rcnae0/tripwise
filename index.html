@@ -139,7 +139,7 @@
           </div>
           <div class="flex items-center gap-2.5">
             <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 stroke-[2] shrink-0"></i>
-            <input type="text" id="dest-input" value="日本東京" oninput="previewBudgetEstimate()" placeholder="輸入城市或國家，例如：巴黎、東京、冰島"
+            <input type="text" id="dest-input" value="日本東京" oninput="previewBudgetEstimate()" placeholder="輸入城市或國家，例如：上海、巴黎、東京、冰島"
               class="w-full bg-transparent outline-none text-lg font-black text-slate-900 placeholder:text-slate-300 placeholder:font-medium" />
           </div>
           <div class="text-[11px] text-slate-500 mt-1.5 pl-7" id="region-tier-label">建立時自動聯網估算全球物價</div>
@@ -617,27 +617,27 @@
             <div id="tips-drawer-content" class="hidden px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="hand-coins" class="w-3.5 h-3.5 text-orange-600"></i><span>文化禁忌與小費</span></div>
-                <p id="tip-culture" class="text-slate-600">日本/韓國給小費失禮；歐美餐廳約 15~20%、泰國床頭/按摩適度小費。留意各國電子煙禁令與寺廟服裝規範。</p>
+                <p id="tip-culture" class="text-slate-600"></p>
               </div>
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5 text-sky-600"></i><span>電壓插座與網路</span></div>
-                <p id="tip-power" class="text-slate-600">出發前確認插座規格（雙平/雙圓/英規三腳）與 100V/220V 電壓；建議提前準備 eSIM 或漫遊，特定地區留意 VPN 需求。</p>
+                <p id="tip-power" class="text-slate-600"></p>
               </div>
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-teal-600"></i><span>當地必備 App</span></div>
-                <p id="tip-apps" class="text-slate-600">東南亞叫車必備 Grab、韓國導航改用 Naver Map、中國大陸建議高德地圖搭配支付寶/微信，歐美可準備 Uber/Bolt。</p>
+                <p id="tip-apps" class="text-slate-600"></p>
               </div>
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i><span>治安警示與防詐</span></div>
-                <p id="tip-safety" class="text-slate-600">背包背胸前留意地鐵扒手與飛車搶劫，避免夜晚獨行偏僻巷弄，對路邊強迫推銷與不明愛心募款保持警覺。</p>
+                <p id="tip-safety" class="text-slate-600"></p>
               </div>
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="phone-call" class="w-3.5 h-3.5 text-indigo-600"></i><span>緊急電話與保險</span></div>
-                <p id="tip-emergency" class="text-slate-600">存好當地報警/救護車專線與台灣駐外急難救助電話；海外就醫費用高昂，務必投保含醫療與不便險的旅平險。</p>
+                <p id="tip-emergency" class="text-slate-600"></p>
               </div>
               <div class="bg-white p-3 rounded-xl border border-indigo-100">
                 <div class="font-bold text-slate-900 mb-0.5 flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-cyan-600"></i><span>飲水與廁所文化</span></div>
-                <p id="tip-water" class="text-slate-600">確認當地自來水是否可生飲（東南亞/大陸建議買瓶裝水）；歐洲多數車站與景點廁所需投幣付費，身上請備零錢。</p>
+                <p id="tip-water" class="text-slate-600"></p>
               </div>
             </div>
           </div>
@@ -718,7 +718,7 @@
   </div>
 
   <!-- Toast 提示框 -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 max-w-[90vw] text-center">
     提示訊息
   </div>
 
@@ -739,7 +739,7 @@
       <p class="text-[11px] text-slate-500 leading-relaxed">
         金鑰只會儲存在您目前瀏覽器的 <code class="bg-stone-100 px-1 rounded">localStorage</code> 中，不會上傳至 GitHub 或伺服器。可至 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-700 font-bold underline">Google AI Studio</a> 免費申請。
       </p>
-      <input type="text" id="api-key-input" placeholder="貼上 AIzaSy... 或 AQ.Ab8... 開頭的金鑰"
+      <input type="text" id="api-key-input" placeholder="貼上 AIzaSy... 開頭的 Gemini 金鑰"
         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-stone-50 text-xs outline-none focus:border-sky-600 focus:bg-white transition" />
       <div class="flex gap-2">
         <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 transition">
@@ -1191,6 +1191,9 @@
       if (/台灣|台北|台中|台南|高雄|花蓮|台東|宜蘭|墾丁|澎湖|金門/.test(d)) {
         return Math.round((2500 + days * 2000 * soloMult) / 500) * 500;
       }
+      if (/大陸|中國|上海|北京|成都|重慶|廣州|深圳|廈門|西安|杭州|蘇州|長沙|青島|張家界/.test(d)) {
+        return Math.round((7500 + days * 1800 * soloMult) / 500) * 500;
+      }
       if (/泰國|曼谷|清邁|越南|河內|峴港|胡志明|菲律賓|宿霧|長灘|馬來西亞|吉隆坡|印尼|峇里島|柬埔寨|寮國/.test(d)) {
         return Math.round((7000 + days * 1600 * soloMult) / 500) * 500;
       }
@@ -1245,7 +1248,7 @@
       const t = document.getElementById('toast');
       t.innerText = msg;
       t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 2600);
+      setTimeout(() => t.classList.add('opacity-0'), 3500);
     }
 
     function switchStep(step) {
@@ -1294,7 +1297,7 @@
         if (!apiKey) throw new Error('MISSING_API_KEY');
         const prompt = `你是專業的全球旅遊預算精算師（非常熟悉窮遊、一般自由行與冷門城市行情）。請使用 Google Search 查詢最新網路行情，估算從台灣出發前往「${roomConfig.dest}」旅遊「${roomConfig.days}天${roomConfig.days - 1}夜」（出發月份：${roomConfig.month}）的真實總花費（台幣 TWD）。
         特別注意：即使是較冷門的城市，也請務必查出台灣出發（直飛或轉機）的實際機票行情與當地物價，不要亂猜！
-        【minBudgetTWD = 精省但能順利成行的最低門檻】請分項精算加總（不可灌水，也不要只綁死廉航字眼）：
+        【minBudgetTWD = 精省但能順利成行的最低門檻】請分項精算加總（不可灌水）：
 1. 台灣出發經濟型來回機票（可包含廉航或早鳥傳統航空的實惠票價）
 2. 平價乾淨住宿（${roomTypeHint}）
 3. 當地基本平價吃喝與大眾運輸（不要算豪華大餐）
@@ -1302,9 +1305,9 @@
         【maxBudgetTWD = 吃好住好＋傳統航空＋購物充裕的上限】請至少給到 minBudgetTWD 的 3 倍，讓預算充裕的人也能調整。
         請嚴格只回傳純 JSON（無 markdown 標記）：
         {
-          "minBudgetTWD": 數字（例如越南5天 14000、日本5天 20000、巴黎10天 72000）,
-          "maxBudgetTWD": 數字（例如 60000 或 210000）,
-          "reason": "一句話簡短說明明細，不要寫「廉航」兩字，改寫「經濟型機票約X千＋平價住宿約X千＋基本吃喝交通約X千」"
+          "minBudgetTWD": 數字,
+          "maxBudgetTWD": 數字,
+          "reason": "一句話簡短說明明細"
         }`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1421,7 +1424,7 @@
       switchStep(3);
       document.getElementById('loading-box').classList.remove('hidden');
       document.getElementById('result-container').classList.add('hidden');
-      document.getElementById('loading-status').innerText = `正在為「${roomConfig.dest}」搜尋真實餐廳、住宿選項與出入境貨幣攻略...`;
+      document.getElementById('loading-status').innerText = `正在聯網查詢「${roomConfig.dest}」真實餐廳、住宿、證件規定（約需 20~50 秒，請稍候）...`;
 
       const isSolo = roomConfig.mode === 'solo';
       const total = anonymousVotes.length;
@@ -1506,7 +1509,7 @@ ${socialRulePrompt}
 【強制要求】
 1. 必須寫出真實存在的具體景點名稱、真實存在的具體餐廳店名與招牌菜、真實地鐵/公車路線名稱。
 2. 住宿推薦必須提供「3 間不同價位與風格的具體真實飯店」，並標註${isSolo ? '「單人每晚實付價」' : '「雙人房平分每人每晚價」'}。
-3. 必須提供台灣護照前往該地的「簽證入境規定」、「換匯建議」與「當地支付方式」。
+3. 必須正確提供台灣護照前往該地的「簽證入境規定」（例如去中國大陸務必明確提醒辦理「台胞證」；去美國要提醒 ESTA 等）、「換匯建議」與「當地支付方式」（例如大陸務必提醒支付寶/微信綁定台灣信用卡）。
 4. 每一天必須列出「spots（當天2~4個具體景點/餐廳的精準名稱陣列）」、「fixedCost（當天必付門票與交通預估台幣）」與「optionalCost（當天餐飲與自由消費預估台幣）」。
 
 請嚴格只輸出純 JSON 陣列（不要加 \`\`\`json 標記）：
@@ -1521,14 +1524,14 @@ ${socialRulePrompt}
       { "name": "具體飯店名稱2", "tag": "質感設計風", "price": "約 NT$X,XXX/晚（${isSolo ? '單人實付' : '每人均攤'}）", "reason": "推薦理由" },
       { "name": "具體飯店名稱3", "tag": "${isSolo ? '高評價膠囊/青旅' : '寬敞多人房'}", "price": "約 NT$X,XXX/晚（${isSolo ? '單人實付' : '每人均攤'}）", "reason": "推薦理由" }
     ],
-    "visa": "台灣護照簽證與電子入境申報說明",
+    "visa": "台灣護照簽證與證件規定說明",
     "exchange": "換匯建議",
     "payment": "當地支付習慣",
     "weather": "當地氣候與穿搭建議",
     "transport": "當地交通卡與建議",
     "tips": {
       "culture": "該國專屬文化禁忌與小費習慣",
-      "power": "該國電壓、插座型態與上網/eSIM建議",
+      "power": "該國電壓、插座型態與上網/eSIM/VPN建議",
       "apps": "該國當地必備導航與叫車 App",
       "safety": "該國常見治安警示與防詐提醒",
       "emergency": "該國報警/救護車號碼與急難救助提醒",
@@ -1570,7 +1573,8 @@ ${socialRulePrompt}
           throw new Error('MISSING_API_KEY');
         }
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        // 放寬至 90 秒，讓 Gemini 有充足時間完成 google_search 聯網搜尋與 JSON 輸出
+        const timeoutId = setTimeout(() => controller.abort(), 90000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1582,7 +1586,10 @@ ${socialRulePrompt}
         });
         clearTimeout(timeoutId);
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status} ${errText.slice(0, 80)}`);
+        }
         const data = await res.json();
         const candidate = data?.candidates?.[0];
         let rawText = candidate?.content?.parts?.[0]?.text || '';
@@ -1603,9 +1610,11 @@ ${socialRulePrompt}
       } catch (err) {
         console.error('聯網生成異常，啟用備援資料庫:', err);
         if (err && err.message === 'MISSING_API_KEY') {
-          showToast('尚未設定 Gemini API Key，請回步驟 1 填入');
+          showToast('尚未設定 Gemini API Key，請回步驟 1 填入 AIzaSy... 金鑰');
+        } else if (err && err.name === 'AbortError') {
+          showToast('AI 聯網搜尋逾時（超過90秒），已先載入在地化備援攻略');
         } else {
-          showToast('即時聯網繁忙或金鑰無效，已自動載入精選深度攻略');
+          showToast(`AI 聯網失敗（${err?.message || '金鑰或網路異常'}），已先載入在地化備援攻略`);
         }
         generatedPlans = buildDetailedFallbackPlans(avgBudget, minBudget, wishes, isSolo);
         document.getElementById('sources-box').classList.add('hidden');
@@ -1665,8 +1674,23 @@ ${socialRulePrompt}
 
     function buildDetailedFallbackPlans(avgBudget, minBudget, wishes, isSolo) {
       const dest = roomConfig.dest;
+      const dLower = (dest || '').toLowerCase();
       const daysCount = roomConfig.days;
       const wishNote = wishes.length ? `（已納入許願：${wishes.join('、')}）` : '';
+
+      const isChina = /大陸|中國|上海|北京|成都|重慶|廣州|深圳|廈門|西安|杭州|蘇州|長沙|青島|張家界/.test(dLower);
+      const visaText = isChina
+        ? '台灣旅客前往中國大陸「務必辦理有效期限內之台胞證」（不可僅持台灣護照入境！）；若尚未辦理，請預留至少 7~10 個工作天找旅行社代辦。'
+        : '持台灣護照多享免簽證或電子入境待遇，建議出發前確認最新官方簽證與電子入境申報規定（如 VJW、ESTA、ETIAS 等）以加速通關。';
+      const exchangeText = isChina
+        ? '建議出發前在台灣換取少量人民幣現金備用（約佔總花費 10~15%），當地消費 90% 以上使用「支付寶」或「微信支付」。'
+        : '建議出發前在台灣銀行線上結匯換取基本當地現金（約佔總花費 30%），大額消費與百貨藥妝直接刷高回饋信用卡匯率最划算。';
+      const paymentText = isChina
+        ? '務必於台灣先下載「支付寶 Alipay」與「微信支付 WeChat Pay」並綁定台灣信用卡完成實名認證！當地連路邊攤、搭地鐵與叫車幾乎不收現金與國外實體卡。'
+        : '市區百貨、超商與連鎖餐廳皆支援信用卡、Apple Pay 及當地交通 IC 卡感應；僅部分老店、市場小吃或寺廟參拜需準備少量現金。';
+      const transportText = isChina
+        ? '可直接在「支付寶」內開通當地城市乘車碼掃碼搭地鐵與公車，叫車則使用「滴滴出行」或「高德地圖」一鍵叫車。'
+        : '直接手機綁定交通 IC 卡感應進出站最彈性，不需硬買限制路線的周遊券。';
 
       const makeDays = (style) => {
         const list = [];
@@ -1677,7 +1701,7 @@ ${socialRulePrompt}
               theme: `抵達 ${dest}・市區散步與道地夜食`,
               play: `【下午 15:30】飯店寄放行李後散步周邊核心街區【晚上 19:30】地標夜景散步與超市採買${wishNote}`,
               eat: `【晚餐】當地人氣老字號食堂（招牌定食免久候，可線上抽號碼牌）`,
-              move: `機場搭乘直達特快列車至市中心（約 45 分鐘，刷交通卡進站）`,
+              move: `機場搭乘直達快線列車至市中心（約 45 分鐘）`,
               spots: [`${dest} 核心車站商圈`, `${dest} 人氣在地老字號食堂`],
               fixedCost: `機場快線單程約 NT$450/人`,
               optionalCost: `晚餐與超商零食約 NT$600~900/人`
@@ -1686,9 +1710,9 @@ ${socialRulePrompt}
             list.push({
               day: i,
               theme: `睡飽退房・最後伴手禮採買與返程`,
-              play: `【上午 10:30】悠閒退房寄放行李，前往車站共構百貨做最後免稅採買`,
+              play: `【上午 10:30】悠閒退房寄放行李，前往車站共構百貨做最後採買`,
               eat: `【早午餐】飯店周邊人氣質感咖啡廳早午餐`,
-              move: `從車站直達機場（建議起飛前 2.5 小時抵達機場辦理退稅）`,
+              move: `從車站直達機場（建議起飛前 2.5 小時抵達機場辦理登機）`,
               spots: [`${dest} 車站共構百貨`, `${dest} 人氣早午餐咖啡廳`],
               fixedCost: `前往機場交通費約 NT$450/人`,
               optionalCost: `早午餐與伴手禮約 NT$1,000~2,500/人`
@@ -1701,11 +1725,11 @@ ${socialRulePrompt}
                 ? `【上午 10:30】${dest} 必去代表性歷史地標【下午 14:30】順路前往熱門購物商圈自由逛街`
                 : `【上午 11:00】當地特色早市與職人選物街區漫步【下午 15:00】景觀咖啡廳午茶放空`,
               eat: style === 'A'
-                ? `【午餐】商圈口碑特色拉麵或定食【晚餐】可提前訂位之在地居酒屋（熟食選擇豐富）`
-                : `【午餐】市場現做海鮮或在地小吃【晚餐】高 CP 值炭火燒肉或特色鍋物（建議提前預約）`,
+                ? `【午餐】商圈口碑特色麵食或定食【晚餐】可提前訂位之在地特色餐廳`
+                : `【午餐】市場現做在地小吃【晚餐】高 CP 值人氣聚餐料理（建議提前預約）`,
               move: isSolo
                 ? `地鐵單程約 15 分鐘直達各點，搭配區域步行散策，省錢又彈性`
-                : `地鐵 15 分鐘內直達各點；下午若提較多戰利品，可 4 人共乘計程車回飯店最輕鬆`,
+                : `地鐵 15 分鐘內直達各點；下午若提較多戰利品，可共乘叫車回飯店最輕鬆`,
               spots: style === 'A' ? [`${dest} 經典代表地標`, `${dest} 熱門購物商圈`] : [`${dest} 在地特色市場`, `${dest} 景觀咖啡廳`],
               fixedCost: `地鐵一日乘車與景點門票約 NT$500/人`,
               optionalCost: `午晚餐與咖啡午茶約 NT$1,200~1,800/人`
@@ -1719,10 +1743,10 @@ ${socialRulePrompt}
         ? [
             { name: `${dest} 車站旁單人商務飯店`, tag: '交通最順單人房', price: '約 NT$2,400/晚（單人實付）', reason: '獨立衛浴單人房、離地鐵出口步行 2 分鐘，獨旅安全又省時間' },
             { name: `${dest} 設計感質感精品旅店`, tag: '高顏值獨享房', price: '約 NT$3,600/晚（單人實付）', reason: '房間採光極佳、附免費交誼廳與咖啡吧，獨旅也能住得很享受' },
-            { name: `${dest} 高評價豪華膠囊/青旅`, tag: '預算最省首選', price: '約 NT$1,100/晚（單人床位）', reason: '男女分層、附設大浴場與獨立密碼置物櫃，省下預算吃大餐' }
+            { name: `${dest} 高評價豪華膠囊/青旅`, tag: '預算最省首選', price: '約 NT$1,100/晚（單人床位）', reason: '男女分層、附設獨立密碼置物櫃，省下預算吃大餐' }
           ]
         : [
-            { name: `${dest} 核心交通樞紐飯店`, tag: '交通最順首選', price: '約 NT$2,200/晚（每人均攤）', reason: '雙地鐵交會、機場直達，樓下就有藥妝店與超商，走路最少' },
+            { name: `${dest} 核心交通樞紐飯店`, tag: '交通最順首選', price: '約 NT$2,200/晚（每人均攤）', reason: '雙地鐵交會、機場直達，樓下就有超商，走路最少' },
             { name: `${dest} 設計感精品旅店`, tag: '質感好拍推薦', price: '約 NT$3,100/晚（每人均攤）', reason: '房間寬敞可攤開 29 吋行李箱，大廳與景觀極具設計感' },
             { name: `${dest} 連通家庭公寓式酒店`, tag: '多人同住最划算', price: '約 NT$1,800/晚（每人均攤）', reason: '附小廚房與客廳空間，晚上大家買宵夜回來聊天最方便' }
           ];
@@ -1734,11 +1758,11 @@ ${socialRulePrompt}
           budget: `預估 $${minBudget.toLocaleString()} ~ $${avgBudget.toLocaleString()}/人`,
           desc: '兼顧必去代表景點與逛街採買，路線順暢不走回頭路，每天 10 點後悠閒出發。',
           hotels: hotelsList,
-          visa: '持台灣護照享免簽證入境待遇，建議出發前 72 小時上網填寫官方電子入境與海關申報（VJW / 電子入境卡）以加速通關。',
-          exchange: '建議出發前在台灣銀行線上結匯換取基本日用現金（約佔總花費 30%），大額消費與百貨藥妝直接刷高回饋信用卡匯率最划算。',
-          payment: '市區百貨、超商與連鎖餐廳皆支援信用卡、Apple Pay 及交通 IC 卡感應；僅部分百年老店、市場小吃或寺廟參拜需準備少量現金。',
+          visa: visaText,
+          exchange: exchangeText,
+          payment: paymentText,
           weather: `${roomConfig.month} 氣候舒適但早晚溫差較大，建議洋蔥式穿搭（薄長袖＋防風外套）並搭配好走的運動鞋。`,
-          transport: `直接手機綁定交通 IC 卡（Suica / ICOCA / T-money 等）感應進出站最彈性，不需硬買限制路線的周遊券。`,
+          transport: transportText,
           days: makeDays('A')
         },
         {
@@ -1747,11 +1771,11 @@ ${socialRulePrompt}
           budget: `預估 $${minBudget.toLocaleString()} ~ $${avgBudget.toLocaleString()}/人`,
           desc: '減少趕景點壓力，把時間留給在地小吃、景觀咖啡廳與微醺夜生活，避開排隊人潮。',
           hotels: hotelsList,
-          visa: '持台灣護照享免簽證入境待遇，建議出發前上網填寫官方電子入境與海關申報以加速通關。',
-          exchange: '建議出發前在台灣銀行線上結匯換取基本日用現金，大額消費與百貨藥妝直接刷高回饋信用卡。',
-          payment: '市區百貨、超商與連鎖餐廳皆支援信用卡與行動支付；部分在地老店與市場小吃請準備少量現金。',
+          visa: visaText,
+          exchange: exchangeText,
+          payment: paymentText,
           weather: `${roomConfig.month} 氣候舒適但早晚溫差較大，建議洋蔥式穿搭並搭配好走的運動鞋。`,
-          transport: `直接手機綁定交通 IC 卡感應進出站最彈性，搭配區域漫步享受城市氛圍。`,
+          transport: transportText,
           days: makeDays('B')
         }
       ];
@@ -1769,6 +1793,16 @@ ${socialRulePrompt}
 
     function getDynamicCountryTips(dest) {
       const d = (dest || '').toLowerCase();
+      if (/大陸|中國|上海|北京|成都|重慶|廣州|深圳|廈門|西安|杭州|蘇州|長沙|青島|張家界/.test(d)) {
+        return {
+          culture: '務必提前辦理有效「台胞證」！餐廳與計程車無小費文化。多數景點採「實名預約制」，需使用台胞證號提前預約入場。',
+          power: '電壓 220V、雙平/八字孔插座（多數手機充電器支援 100~240V 免轉接頭）。上網務必購買免翻牆 eSIM 或開通漫遊才能用 LINE/IG/Google！',
+          apps: 'Google Maps 在大陸嚴重偏移！必裝「高德地圖」或「百度地圖」導航、「支付寶」與「微信支付」付款、「大眾點評」查餐廳與排隊、「滴滴出行」叫車。',
+          safety: '整體市區治安佳，但景區門口常有黑車拉客或黃牛推銷門票，請一律使用官方 App 購票與叫車。',
+          emergency: '報警 110、救護車 120、火警 119；出發前建議投保含海外突發疾病醫療的旅平險，保留就醫收據以便返台申請核退。',
+          water: '自來水不可直接生飲，建議購買瓶裝水。多數商場與地鐵站提供免費公廁，部分老街公廁建議隨身攜帶面紙。'
+        };
+      }
       if (/日本|東京|大阪|京都|北海道|沖繩|福岡|名古屋/.test(d)) {
         return {
           culture: '日本無小費文化（給小費反而失禮）。切勿邊走邊吃、筷子不可插在飯上或對傳食物，搭電車請保持安靜勿講電話。',
