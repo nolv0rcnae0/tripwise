@@ -197,6 +197,17 @@
           <span>開始設定匿名偏好</span>
           <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>
         </button>
+
+        <!-- 新增：API Key 設定入口 -->
+        <div class="flex items-center justify-between pt-1">
+          <span id="api-key-status" class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>尚未設定 Gemini API Key</span>
+          </span>
+          <button type="button" onclick="openApiKeyModal()" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 underline underline-offset-2 transition">
+            設定 API Key
+          </button>
+        </div>
       </div>
     </section>
 
@@ -711,7 +722,95 @@
     提示訊息
   </div>
 
+  <!-- 新增：Gemini API Key 設定彈窗 -->
+  <div id="api-key-modal" onclick="closeApiKeyModal(event)" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-4 h-4 stroke-[2]"></i>
+          </div>
+          <h3 class="text-sm font-black text-slate-900">設定 Gemini API Key</h3>
+        </div>
+        <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        金鑰只會儲存在您目前瀏覽器的 <code class="bg-stone-100 px-1 rounded">localStorage</code> 中，不會上傳至 GitHub 或伺服器。可至 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-700 font-bold underline">Google AI Studio</a> 免費申請。
+      </p>
+      <input type="password" id="api-key-input" placeholder="貼上 AIzaSy... 開頭的金鑰"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-stone-50 text-xs outline-none focus:border-sky-600 focus:bg-white transition" />
+      <div class="flex gap-2">
+        <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 transition">
+          清除
+        </button>
+        <button type="button" onclick="saveApiKey()" class="flex-1 py-2.5 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-bold transition">
+          儲存金鑰
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // ==================== Gemini API Key 管理（安全存於瀏覽器 localStorage） ====================
+    const GEMINI_KEY_STORAGE = 'tripwise_gemini_api_key';
+
+    function getGeminiApiKey() {
+      return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+    }
+
+    function updateApiKeyStatusUI() {
+      const statusEl = document.getElementById('api-key-status');
+      if (!statusEl) return;
+      const key = getGeminiApiKey();
+      if (key) {
+        statusEl.className = 'text-[11px] font-bold text-teal-700 flex items-center gap-1';
+        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>已設定 API Key（${key.slice(0, 6)}...）</span>`;
+      } else {
+        statusEl.className = 'text-[11px] font-medium text-slate-400 flex items-center gap-1';
+        statusEl.innerHTML = `<i data-lucide="key-round" class="w-3.5 h-3.5"></i><span>尚未設定 Gemini API Key</span>`;
+      }
+      refreshIcons();
+    }
+
+    function openApiKeyModal() {
+      const modal = document.getElementById('api-key-modal');
+      const input = document.getElementById('api-key-input');
+      if (input) input.value = getGeminiApiKey();
+      if (modal) modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeApiKeyModal(e) {
+      if (!e || e.target.id === 'api-key-modal') {
+        const modal = document.getElementById('api-key-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+    }
+
+    function saveApiKey() {
+      const input = document.getElementById('api-key-input');
+      const val = (input?.value || '').trim();
+      if (!val) {
+        showToast('請輸入有效的 Gemini API Key');
+        return;
+      }
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      updateApiKeyStatusUI();
+      closeApiKeyModal();
+      showToast('已儲存 API Key！現在可啟用真實 AI 聯網規劃');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      const input = document.getElementById('api-key-input');
+      if (input) input.value = '';
+      updateApiKeyStatusUI();
+      closeApiKeyModal();
+      showToast('已清除 API Key');
+    }
+
     // ==================== 狀態與資料定義 ====================
     const PLAY_CARDS = [
       { id: 'landmark', icon: 'landmark', tag: '必去', accent: 'sky', title: '經典地標打卡', sub: '代表景點・城市巡禮' },
@@ -774,6 +873,45 @@
     let generatedPlans = [];
     let activePlanIdx = 0;
     let selectedHotelIdx = 0;
+
+    // 取得本機儲存的 Gemini API Key（避免寫死在 GitHub 公開程式碼中）
+    function getGeminiApiKey() {
+      return (localStorage.getItem('tripwise_gemini_api_key') || '').trim();
+    }
+
+    function updateApiKeyStatus() {
+      const statusEl = document.getElementById('api-key-status');
+      const inputEl = document.getElementById('gemini-api-key-input');
+      const key = getGeminiApiKey();
+      if (inputEl && key) inputEl.value = key;
+      if (statusEl) {
+        if (key) {
+          statusEl.innerHTML = '<span class="text-teal-700 font-bold">● 已連結 AI 金鑰（啟用聯網規劃）</span>';
+        } else {
+          statusEl.innerHTML = '<span class="text-amber-600">● 尚未設定 AI 金鑰（僅用離線範本）</span>';
+        }
+      }
+    }
+
+    function toggleApiKeyBox() {
+      const box = document.getElementById('api-key-box');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function saveApiKey() {
+      const inputEl = document.getElementById('gemini-api-key-input');
+      const val = (inputEl?.value || '').trim();
+      if (val) {
+        localStorage.setItem('tripwise_gemini_api_key', val);
+        showToast('已儲存 API Key，現在可啟用真實 AI 聯網規劃！');
+      } else {
+        localStorage.removeItem('tripwise_gemini_api_key');
+        showToast('已清除 API Key');
+      }
+      updateApiKeyStatus();
+      const box = document.getElementById('api-key-box');
+      if (box) box.classList.add('hidden');
+    }
 
     function refreshIcons() {
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -1224,7 +1362,7 @@
           "reason": "一句話簡短說明明細，不要寫「廉航」兩字，改寫「經濟型機票約X千＋平價住宿約X千＋基本吃喝交通約X千」"
         }`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(getGeminiApiKey())}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1481,10 +1619,14 @@ ${socialRulePrompt}
 ]`;
 
       try {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          throw new Error('MISSING_API_KEY');
+        }
         // 修正 1：將逾時從 8000ms (8秒) 拉長至 30000ms (30秒)，避免聯網搜尋還沒完成就被強制中斷
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
@@ -1516,7 +1658,11 @@ ${socialRulePrompt}
 
       } catch (err) {
         console.error('聯網生成異常，啟用備援資料庫:', err);
-        showToast('即時聯網繁忙，已自動載入精選深度攻略');
+        if (err && err.message === 'MISSING_API_KEY') {
+          showToast('尚未設定 Gemini API Key，請回步驟 1 填入');
+        } else {
+          showToast('即時聯網繁忙或金鑰無效，已自動載入精選深度攻略');
+        }
         generatedPlans = buildDetailedFallbackPlans(avgBudget, minBudget, wishes, isSolo);
         document.getElementById('sources-box').classList.add('hidden');
       }
@@ -1923,22 +2069,34 @@ ${socialRulePrompt}
 
     function handleSafeExternalLink(e, url) {
       if (window.self !== window.top) {
-        try {
-          navigator.clipboard.writeText(url);
-          showToast('已開啟網頁（若受預覽框限制，已自動複製網址）');
-        } catch (err) {}
+        // 在內嵌預覽環境中仍嘗試新開分頁；若被阻擋則複製網址提醒
+        const opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          e.preventDefault();
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('已複製連結，請於新分頁貼上開啟');
+        }
       }
     }
 
     function closeDayModal(e) {
       if (!e || e.target.id === 'day-modal') {
-        document.getElementById('day-modal').classList.add('hidden');
+        const modal = document.getElementById('day-modal');
+        if (modal) modal.classList.add('hidden');
       }
     }
 
     function copyLineFormat() {
       const plan = generatedPlans[activePlanIdx];
-      if (!plan) return;
+      if (!plan) {
+        showToast('目前尚無可複製的行程');
+        return;
+      }
       const chosenHotel = (plan.hotels && plan.hotels[selectedHotelIdx])
         ? `${plan.hotels[selectedHotelIdx].name}（${plan.hotels[selectedHotelIdx].price}）`
         : (plan.hotel || '');
@@ -1968,17 +2126,23 @@ ${socialRulePrompt}
         document.execCommand('copy');
         showToast('已複製完整攻略文字，可直接貼上分享');
       } catch (err) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('已複製完整攻略文字，可直接貼上分享');
-        });
+        showToast('複製失敗，請手動選取文字複製');
       }
       document.body.removeChild(textArea);
     }
 
-    // 預設初始化
+    // 預設初始化（強化 Lucide 圖示渲染時機）
     initCards();
     previewBudgetEstimate();
-    window.addEventListener('load', refreshIcons);
+    updateApiKeyStatusUI();
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshIcons();
+      updateApiKeyStatusUI();
+    });
+    window.addEventListener('load', () => {
+      refreshIcons();
+      updateApiKeyStatusUI();
+    });
   </script>
 
   <!-- Firebase 即時跨手機多人投票模組 -->
